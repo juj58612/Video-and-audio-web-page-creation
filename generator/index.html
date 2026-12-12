@@ -95,20 +95,23 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 
 <style>
 .sr{display:grid;grid-template-columns:32px auto minmax(0,10em) minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px;background:var(--card)}.sr input:not([type=checkbox]){height:40px;font-size:15px}
-.cr{display:grid;grid-template-columns:32px auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}.cr input:not([type=checkbox]){height:40px;font-size:15px}.cr .sfx{font-weight:700}
+.ur{display:grid;grid-template-columns:32px auto minmax(0,1fr) minmax(0,7em) 44px;gap:10px;align-items:center;margin-bottom:10px;background:var(--card)}.ur input:not([type=checkbox]){height:40px;font-size:15px}
+button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:14px;min-height:36px}
 .sep{border:0;border-top:1px solid var(--line);margin:16px 0 6px}
 .master{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:700;flex-direction:row;margin-bottom:14px}
 #staffBody.off{opacity:.5}
 </style>
 <section class="box">
-  <h2>3. 工作人員</h2><p class="hint">會以小字淺灰色顯示在網頁最下方。取消勾選的項目不會出現。</p>
+  <h2>3. 製作單位與工作人員</h2><p class="hint">都會以小字淺灰色顯示在網頁最下方：製作單位一行在上，工作人員一行在下。取消勾選的項目不會出現，可拖拉 ⠿ 調整順序。</p>
+  <div class="sub2" style="margin-top:0">製作單位</div>
+  <div id="units"></div>
+  <button class="add" id="addUnit" type="button">＋ 新增製作單位</button>
+  <datalist id="roleList"><option value="製作"><option value="策劃"><option value="主辦"><option value="承辦"><option value="協辦"><option value="指導"></datalist>
+  <hr class="sep">
   <label class="master"><input type="checkbox" id="showStaff">在網頁上顯示工作人員</label>
   <div id="staffBody">
     <div id="staff"></div>
-    <button class="add" id="addStaff" type="button">＋ 新增工作人員</button>
-    <hr class="sep">
-    <div class="cr"><span></span><label class="tg"><input type="checkbox" data-cs="make">顯示</label><input data-ct="make" aria-label="製作單位" placeholder="例：興南國小學務處" maxlength="30"><span class="sfx">製作</span></div>
-    <div class="cr"><span></span><label class="tg"><input type="checkbox" data-cs="plan">顯示</label><input data-ct="plan" aria-label="策劃單位" placeholder="例：體育組" maxlength="30"><span class="sfx">策劃</span></div>
+    <button type="button" id="addStaff" class="lnk">＋ 加一個職稱</button>
   </div>
 </section>
 
@@ -120,6 +123,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .sub2{font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--ink)}
 .more{margin-top:14px;padding:12px 14px;border:1px dashed var(--fl);border-radius:10px;font-size:14px;color:var(--mute)}
 #moreBtn{margin-top:12px}
+.lay-i{width:46px;height:32px;border:1px solid var(--fl);border-radius:4px;position:relative;overflow:hidden;flex:none;background:var(--field)}
+.lay-i i{position:absolute;background:#9DB4D6}.lay-i b{position:absolute;height:4px;background:var(--ink);border-radius:2px}
 </style>
 <section class="box">
   <h2>4. 封面風格與輪播</h2><p class="hint">按鈕內容不變，只換畫面風格。</p>
@@ -130,12 +135,15 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
     <div class="opts" role="radiogroup" aria-label="更多風格" id="styleMore"></div>
     <div class="more">還是不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。</div>
   </div>
+  <div class="sub2">版面配置（標題與輪播的位置）</div>
+  <div class="opts" role="radiogroup" aria-label="版面配置" id="layoutOpts"></div>
   <div class="sub2">輪播效果</div>
   <div class="opts" role="radiogroup" aria-label="輪播效果" id="fxOpts"></div>
   <div class="sub2">輪播高度</div>
   <div class="opts" role="radiogroup" aria-label="輪播高度">
     <label class="opt"><input type="radio" name="height" value="normal">一般（看得到部分按鈕）</label>
     <label class="opt"><input type="radio" name="height" value="full">整個螢幕</label>
+    <label class="opt"><input type="radio" name="height" value="short">矮橫幅</label>
   </div>
 </section>
 
@@ -210,7 +218,7 @@ function blank() {
     style: 'A', fx: 'fade', height: 'normal',
     activities: ['開幕', '大會舞', '大隊接力', '趣味競賽', '閉幕'].map(n => ({ name: n, photo: '', video: '', hasPhoto: true, hasVideo: true })),
     showStaff: true, staff: ['攝影與錄影', '後製與網頁'].map(r => ({ role: r, names: '', show: true })),
-    credits: { make: { text: '', show: true }, plan: { text: '', show: true } },
+    units: [{ name: '', role: '製作', show: true }, { name: '', role: '策劃', show: true }], layout: 'auto',
     slides: [], updatedAt: Date.now() };
 }
 /* 舊資料轉換成新格式 */
@@ -224,8 +232,14 @@ function normalize(ev) {
   }
   ev.staff = st;
   if (ev.showStaff === undefined) ev.showStaff = true;
-  const c = ev.credits || {};
-  ev.credits = { make: { text: (c.make && c.make.text) || '', show: !c.make || c.make.show !== false }, plan: { text: (c.plan && c.plan.text) || '', show: !c.plan || c.plan.show !== false } };
+  if (!Array.isArray(ev.units)) {
+    const c = ev.credits || {};
+    ev.units = [{ name: (c.make && c.make.text) || '', role: '製作', show: !c.make || c.make.show !== false }, { name: (c.plan && c.plan.text) || '', role: '策劃', show: !c.plan || c.plan.show !== false }];
+  }
+  ev.units = ev.units.map(u => ({ name: u.name || '', role: u.role || '', show: u.show !== false }));
+  delete ev.credits;
+  if (!SiteGen.LAYOUTS[ev.layout]) ev.layout = 'auto';
+  if (!SiteGen.HEIGHTS[ev.height]) ev.height = 'normal';
   ev.slides = ev.slides || [];
   if (!SiteGen.STYLES[ev.style]) ev.style = 'A';
   return ev;
@@ -268,6 +282,16 @@ function styleOpt(k) {
 const keys = Object.keys(SiteGen.STYLES);
 $('#styleBase').innerHTML = keys.filter(k => !SiteGen.STYLES[k].more).map(styleOpt).join('');
 $('#styleMore').innerHTML = keys.filter(k => SiteGen.STYLES[k].more).map(styleOpt).join('');
+const LAYICON = {
+  auto: '<b style="left:10px;top:13px;width:26px;opacity:.35"></b>',
+  over: '<i style="inset:0"></i><b style="left:5px;bottom:7px;width:22px;background:#fff"></b>',
+  band: '<i style="left:0;right:0;top:0;height:20px"></i><b style="left:5px;top:17px;width:24px;height:9px;background:var(--card);border:1px solid var(--ink)"></b>',
+  split: '<b style="left:4px;top:13px;width:16px"></b><i style="right:3px;top:4px;width:20px;bottom:4px;border-radius:3px"></i>',
+  splitR: '<i style="left:3px;top:4px;width:20px;bottom:4px;border-radius:3px"></i><b style="right:4px;top:13px;width:16px"></b>',
+  stack: '<b style="left:5px;top:6px;width:24px"></b><i style="left:0;right:0;bottom:0;height:18px"></i>',
+  stackR: '<i style="left:0;right:0;top:0;height:18px"></i><b style="left:5px;bottom:5px;width:24px"></b>'
+};
+$('#layoutOpts').innerHTML = Object.keys(SiteGen.LAYOUTS).map(k => '<label class="opt"><input type="radio" name="layout" value="' + k + '"><span class="lay-i" aria-hidden="true">' + LAYICON[k] + '</span>' + E(SiteGen.LAYOUTS[k]) + '</label>').join('');
 $('#fxOpts').innerHTML = Object.keys(SiteGen.FX).map(k => '<label class="opt"><input type="radio" name="fx" value="' + k + '">' + E(SiteGen.FX[k]) + '</label>').join('');
 function showMore(on) { $('#moreWrap').hidden = !on; $('#moreBtn').setAttribute('aria-expanded', on); $('#moreBtn').textContent = on ? '－ 收起更多風格' : '＋ 再多些風格選擇'; }
 $('#moreBtn').addEventListener('click', () => showMore($('#moreWrap').hidden));
@@ -284,10 +308,10 @@ function showAll() {
   document.querySelectorAll('input[name=style]').forEach(i => i.checked = i.value === cur.style);
   document.querySelectorAll('input[name=fx]').forEach(i => i.checked = i.value === cur.fx);
   document.querySelectorAll('input[name=height]').forEach(i => i.checked = i.value === cur.height);
+  document.querySelectorAll('input[name=layout]').forEach(i => i.checked = i.value === cur.layout);
   if (SiteGen.STYLES[cur.style].more) showMore(true);
   $('#showStaff').checked = cur.showStaff !== false; $('#staffBody').classList.toggle('off', cur.showStaff === false);
-  ['make', 'plan'].forEach(k => { $('[data-ct=' + k + ']').value = cur.credits[k].text; $('[data-cs=' + k + ']').checked = cur.credits[k].show; });
-  drawActs(); drawStaff(); drawThumbs(); preview(true);
+  drawActs(); drawUnits(); drawStaff(); drawThumbs(); preview(true);
 }
 function noteHTML(u, on) {
   const k = SiteGen.linkKind(u, on);
@@ -310,6 +334,14 @@ function drawStaff() {
     '<label class="tg"><input type="checkbox" data-f="show"' + (s.show ? ' checked' : '') + '>顯示</label>' +
     '<input data-f="role" aria-label="職稱" value="' + E(s.role) + '" maxlength="12"><input data-f="names" aria-label="姓名" placeholder="姓名，多人用頓號分隔" value="' + E(s.names) + '">' +
     '<button type="button" class="ic" data-del aria-label="刪除此職稱">' + TRASH + '</button></div>').join('');
+}
+function drawUnits() {
+  $('#units').innerHTML = cur.units.map((u, i) =>
+    '<div class="ur" data-i="' + i + '"><button type="button" class="hd" aria-label="拖拉調整順序（也可按上下鍵）">' + GRIP + '</button>' +
+    '<label class="tg"><input type="checkbox" data-f="show"' + (u.show ? ' checked' : '') + '>顯示</label>' +
+    '<input data-f="name" aria-label="單位名稱" placeholder="單位名稱，例：興南國小學務處" value="' + E(u.name) + '" maxlength="30">' +
+    '<input data-f="role" aria-label="角色" list="roleList" placeholder="製作" value="' + E(u.role) + '" maxlength="6">' +
+    '<button type="button" class="ic" data-del aria-label="刪除此製作單位">' + TRASH + '</button></div>').join('');
 }
 function drawThumbs() {
   const s = cur.slides;
@@ -338,6 +370,7 @@ function sortable(el, opts, getList, redraw) {
 }
 sortable($('#acts'), { handle: '.hd' }, () => cur.activities, drawActs);
 sortable($('#staff'), { handle: '.hd' }, () => cur.staff, drawStaff);
+sortable($('#units'), { handle: '.hd' }, () => cur.units, drawUnits);
 sortable($('#thumbs'), { filter: '.x', preventOnFilter: false }, () => cur.slides, drawThumbs);
 function keyMove(box, sel, getList, redraw) {
   box.addEventListener('keydown', e => {
@@ -348,6 +381,7 @@ function keyMove(box, sel, getList, redraw) {
 }
 keyMove($('#acts'), '.ar', () => cur.activities, drawActs);
 keyMove($('#staff'), '.sr', () => cur.staff, drawStaff);
+keyMove($('#units'), '.ur', () => cur.units, drawUnits);
 
 /* ---------- 預覽 ---------- */
 function fitFrame() {
@@ -369,7 +403,7 @@ function changed(sel) { persist(); preview(); if (sel) { const o = $('#evSel').s
 
 /* ---------- 事件 ---------- */
 document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { cur[i.dataset.k] = i.value.trim() ? i.value : ''; changed(['name', 'year'].includes(i.dataset.k)); }));
-['style', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; changed(); } })));
+['style', 'layout', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; changed(); } })));
 
 $('#acts').addEventListener('input', e => {
   const row = e.target.closest('.ar'); if (!row) return;
@@ -393,10 +427,9 @@ $('#staff').addEventListener('input', e => { const row = e.target.closest('.sr')
 $('#staff').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b) return; cur.staff.splice(+b.closest('.sr').dataset.i, 1); drawStaff(); changed(); });
 $('#addStaff').addEventListener('click', () => { cur.staff.push({ role: '', names: '', show: true }); drawStaff(); const ins = $('#staff').querySelectorAll('input[data-f=role]'); ins[ins.length - 1].focus(); changed(); });
 $('#showStaff').addEventListener('change', e => { cur.showStaff = e.target.checked; $('#staffBody').classList.toggle('off', !e.target.checked); changed(); });
-['make', 'plan'].forEach(k => {
-  $('[data-ct=' + k + ']').addEventListener('input', e => { cur.credits[k].text = e.target.value; changed(); });
-  $('[data-cs=' + k + ']').addEventListener('change', e => { cur.credits[k].show = e.target.checked; changed(); });
-});
+$('#units').addEventListener('input', e => { const row = e.target.closest('.ur'); if (!row) return; const u = cur.units[+row.dataset.i], t = e.target; u[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; changed(); });
+$('#units').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b) return; cur.units.splice(+b.closest('.ur').dataset.i, 1); drawUnits(); changed(); });
+$('#addUnit').addEventListener('click', () => { cur.units.push({ name: '', role: '製作', show: true }); drawUnits(); const ins = $('#units').querySelectorAll('input[data-f=name]'); ins[ins.length - 1].focus(); changed(); });
 
 $('#thumbs').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b) return; cur.slides.splice(+b.closest('.th').dataset.i, 1); drawThumbs(); changed(); });
 
