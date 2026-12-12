@@ -237,9 +237,9 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
   <div class="frame" id="frame"><iframe id="pv" title="首頁預覽"></iframe></div>
   <div class="meter" aria-hidden="true"><i id="meterBar" style="width:0"></i></div>
   <div class="sz"><span id="szText">首頁大小：—</span><span>建議 6 MB 以內</span></div>
-  <div class="dlrow"><button class="pri" id="dlBtn" type="button">完成製作後下載網頁檔（zip）</button><button id="dl1Btn" type="button" title="把輪播相片包進同一個檔案，只要上傳這一個檔案">下載單一檔案</button></div>
+  <div class="dlrow"><button class="pri" id="dl1Btn" type="button" title="把輪播相片包進同一個檔案，傳給別人或上傳都只要這一個檔案">下載單一檔案（推薦）</button><button id="dlBtn" type="button">完成製作後下載網頁檔（zip）</button></div>
   <div id="dlMsg" aria-live="polite"></div>
-  <p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是一個完整的網站資料，把它整個上傳到網站空間或傳給別人就完成了。</p><button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button><p class="gh">下載此影音製作程式在電腦上使用：<a href="https://juj58612.github.io/Video-and-audio-web-page-creation/maker/video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p><div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px"><li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li><li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li><li>完成製作後下載，就能分享或放到免費網站。</li><li>如果沒有網站可以上傳，按「下載單一檔案」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li></ol></div>
+  <p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是一個完整的網站資料，把它整個上傳到網站空間或傳給別人就完成了。</p><button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button><p class="gh">下載此影音製作程式在電腦上使用：<a href="https://juj58612.github.io/Video-and-audio-web-page-creation/maker/video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p><div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px"><li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li><li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li><li>完成製作後下載，就能分享或放到免費網站。</li><li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li></ol></div>
 </aside>
 </div>
 
@@ -247,7 +247,7 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
 .dlg>div{background:var(--card);border-radius:14px;padding:24px;max-width:420px;width:100%}
 .tplg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.tplg button{min-height:64px;text-align:left;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.tplg small{color:var(--mute);font-size:12px;font-weight:400}
-.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dlrow .pri,.dlrow #dl1Btn{flex:1 1 100%}
+.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dlrow button{flex:1 1 100%}
 .dlg>div.guide{max-width:640px;max-height:88vh;overflow:auto}.guide h4{margin:18px 0 6px;font-size:16px}.guide ol{margin:0;padding-left:22px;line-height:1.75;font-size:14px}.guide p{font-size:14px}.guide .warn{color:#b45309;margin-top:14px}
 .dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 18px;color:var(--mute)}.dlg .bb{display:flex;gap:10px;justify-content:flex-end}
 button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
@@ -257,7 +257,7 @@ button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weig
 <div class="bb"><button type="button" id="tplNo">取消</button></div></div></div>
 <div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
 <h3 id="gT">申請免費網站，放上你的影音網頁</h3>
-<p>先在右邊按「完成製作後下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
+<p>先在右邊按「下載單一檔案（推薦）」，或按「完成製作後下載網頁檔（zip）」並解壓縮。各活動的相片和影片放在 Google，不用上傳。</p>
 <h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
 <ol>
 <li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>

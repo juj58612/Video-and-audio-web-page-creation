@@ -7,7 +7,7 @@ src, out = sys.argv[1], sys.argv[2]
 
 GUIDE = """<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
 <h3 id="gT">申請免費網站，放上你的影音網頁</h3>
-<p>先在右邊按「完成製作後下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
+<p>先在右邊按「下載單一檔案（推薦）」，或按「完成製作後下載網頁檔（zip）」並解壓縮。各活動的相片和影片放在 Google，不用上傳。</p>
 <h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
 <ol>
 <li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
@@ -60,7 +60,7 @@ rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網�
     '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
     '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
     '<li>完成製作後下載，就能分享或放到免費網站。</li>'
-    '<li>如果沒有網站可以上傳，按「下載單一檔案」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
+    '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
     '</ol></div>')
 rep('<div class="dlg" id="dlg" hidden>', GUIDE + '<div class="dlg" id="dlg" hidden>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="./lib/jszip.min.js"></script>')
