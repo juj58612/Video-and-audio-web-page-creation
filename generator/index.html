@@ -75,7 +75,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
     <label>學校名稱<input data-k="school" maxlength="30" placeholder="例：○○國民小學"></label>
     <label>學年度<input data-k="year" inputmode="numeric" maxlength="4"></label>
     <label>活動日期<input data-k="date" type="date"></label>
-    <label>英文小標（B、F、J、M、P 風格會顯示，可空白）<input data-k="tagEn" maxlength="24"></label>
+    <label>英文小標（部分風格會顯示，例如漫畫、電玩、電影；可空白）<input data-k="tagEn" maxlength="24"></label>
   </div>
 </section>
 
@@ -122,18 +122,26 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
 .sw3{width:52px;height:30px;border-radius:6px;display:flex;overflow:hidden;flex:none;border:1px solid var(--line)}.sw3 i{flex:1}
 .sub2{font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--ink)}
 .more{margin-top:14px;padding:12px 14px;border:1px dashed var(--fl);border-radius:10px;font-size:14px;color:var(--mute)}
-#moreBtn{margin-top:12px}
+.tgl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .lay-i{width:46px;height:32px;border:1px solid var(--fl);border-radius:4px;position:relative;overflow:hidden;flex:none;background:var(--field)}
 .lay-i i{position:absolute;background:#9DB4D6}.lay-i b{position:absolute;height:4px;background:var(--ink);border-radius:2px}
 </style>
 <section class="box">
-  <h2>4. 封面風格與輪播</h2><p class="hint">按鈕內容不變，只換畫面風格。</p>
+  <h2>4. 封面風格與輪播</h2><p class="hint">先選風格，再選這個風格的色系。按鈕內容不變。</p>
   <div class="opts" role="radiogroup" aria-label="封面風格" id="styleBase"></div>
-  <button type="button" class="add" id="moreBtn" aria-expanded="false">＋ 再多些風格選擇</button>
+  <div class="tgl"><button type="button" class="add" id="moreBtn" aria-expanded="false">＋ 再多些風格選擇</button><button type="button" class="add" id="classicBtn" aria-expanded="false">＋ 經典風格（換色系列）</button></div>
   <div id="moreWrap" hidden>
     <div class="sub2">更多風格</div>
     <div class="opts" role="radiogroup" aria-label="更多風格" id="styleMore"></div>
     <div class="more">還是不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。</div>
+  </div>
+  <div id="classicWrap" hidden>
+    <div class="sub2">經典風格</div>
+    <div class="opts" role="radiogroup" aria-label="經典風格" id="styleClassic"></div>
+  </div>
+  <div id="palWrap" hidden>
+    <div class="sub2">色系</div>
+    <div class="opts" role="radiogroup" aria-label="色系" id="palOpts"></div>
   </div>
   <div class="sub2">版面配置（標題與輪播的位置）</div>
   <div class="opts" role="radiogroup" aria-label="版面配置" id="layoutOpts"></div>
@@ -215,7 +223,7 @@ function rocYear() { const d = new Date(); return String(d.getFullYear() - 1911 
 function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function blank() {
   return { id: newId(), name: '運動會影音紀錄', subtitle: '全校師生活力出發！', school: '', year: rocYear(), date: '', tagEn: 'SPORTS DAY',
-    style: 'A', fx: 'fade', height: 'normal',
+    style: 'comic', palette: 0, fx: 'fade', height: 'normal',
     activities: ['開幕', '大會舞', '大隊接力', '趣味競賽', '閉幕'].map(n => ({ name: n, photo: '', video: '', hasPhoto: true, hasVideo: true })),
     showStaff: true, staff: ['攝影與錄影', '後製與網頁'].map(r => ({ role: r, names: '', show: true })),
     units: [{ name: '', role: '製作', show: true }, { name: '', role: '策劃', show: true }], layout: 'auto',
@@ -280,8 +288,10 @@ function styleOpt(k) {
   return '<label class="opt"><input type="radio" name="style" value="' + k + '"><span class="sw3" aria-hidden="true">' + S.sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>' + E(S.name) + '</label>';
 }
 const keys = Object.keys(SiteGen.STYLES);
-$('#styleBase').innerHTML = keys.filter(k => !SiteGen.STYLES[k].more).map(styleOpt).join('');
-$('#styleMore').innerHTML = keys.filter(k => SiteGen.STYLES[k].more).map(styleOpt).join('');
+const byGroup = g => keys.filter(k => SiteGen.STYLES[k].group === g).map(styleOpt).join('');
+$('#styleBase').innerHTML = byGroup('base');
+$('#styleMore').innerHTML = byGroup('more');
+$('#styleClassic').innerHTML = byGroup('classic');
 const LAYICON = {
   auto: '<b style="left:10px;top:13px;width:26px;opacity:.35"></b>',
   over: '<i style="inset:0"></i><b style="left:5px;bottom:7px;width:22px;background:#fff"></b>',
@@ -294,7 +304,16 @@ const LAYICON = {
 $('#layoutOpts').innerHTML = Object.keys(SiteGen.LAYOUTS).map(k => '<label class="opt"><input type="radio" name="layout" value="' + k + '"><span class="lay-i" aria-hidden="true">' + LAYICON[k] + '</span>' + E(SiteGen.LAYOUTS[k]) + '</label>').join('');
 $('#fxOpts').innerHTML = Object.keys(SiteGen.FX).map(k => '<label class="opt"><input type="radio" name="fx" value="' + k + '">' + E(SiteGen.FX[k]) + '</label>').join('');
 function showMore(on) { $('#moreWrap').hidden = !on; $('#moreBtn').setAttribute('aria-expanded', on); $('#moreBtn').textContent = on ? '－ 收起更多風格' : '＋ 再多些風格選擇'; }
+function showClassic(on) { $('#classicWrap').hidden = !on; $('#classicBtn').setAttribute('aria-expanded', on); $('#classicBtn').textContent = on ? '－ 收起經典風格' : '＋ 經典風格（換色系列）'; }
 $('#moreBtn').addEventListener('click', () => showMore($('#moreWrap').hidden));
+$('#classicBtn').addEventListener('click', () => showClassic($('#classicWrap').hidden));
+function drawPal() {
+  const S = SiteGen.STYLES[cur.style];
+  if (!S.pal) { $('#palWrap').hidden = true; return; }
+  $('#palWrap').hidden = false;
+  $('#palOpts').innerHTML = S.pal.map((p, i) => '<label class="opt"><input type="radio" name="palette" value="' + i + '"' + ((+cur.palette || 0) === i ? ' checked' : '') + '><span class="sw3" aria-hidden="true">' + p.sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>' + E(p.name) + '</label>').join('');
+}
+$('#palOpts').addEventListener('change', e => { if (e.target.name === 'palette') { cur.palette = +e.target.value; changed(); } });
 
 function showAll() {
   $('#loadView').hidden = true;
@@ -309,7 +328,10 @@ function showAll() {
   document.querySelectorAll('input[name=fx]').forEach(i => i.checked = i.value === cur.fx);
   document.querySelectorAll('input[name=height]').forEach(i => i.checked = i.value === cur.height);
   document.querySelectorAll('input[name=layout]').forEach(i => i.checked = i.value === cur.layout);
-  if (SiteGen.STYLES[cur.style].more) showMore(true);
+  const g = SiteGen.STYLES[cur.style].group;
+  if (g === 'more') showMore(true);
+  if (g === 'classic') showClassic(true);
+  drawPal();
   $('#showStaff').checked = cur.showStaff !== false; $('#staffBody').classList.toggle('off', cur.showStaff === false);
   drawActs(); drawUnits(); drawStaff(); drawThumbs(); preview(true);
 }
@@ -403,7 +425,7 @@ function changed(sel) { persist(); preview(); if (sel) { const o = $('#evSel').s
 
 /* ---------- 事件 ---------- */
 document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { cur[i.dataset.k] = i.value.trim() ? i.value : ''; changed(['name', 'year'].includes(i.dataset.k)); }));
-['style', 'layout', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; changed(); } })));
+['style', 'layout', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; if (n === 'style') { cur.palette = 0; drawPal(); } changed(); } })));
 
 $('#acts').addEventListener('input', e => {
   const row = e.target.closest('.ar'); if (!row) return;
