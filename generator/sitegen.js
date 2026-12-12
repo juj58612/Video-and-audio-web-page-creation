@@ -95,10 +95,10 @@ var SiteGen = (function () {
   var BASE = '*{box-sizing:border-box}body{margin:0}img{max-width:100%}' +
     '.hero{position:relative;overflow:hidden}.sl,.tiles{position:absolute;inset:0}.sl{background-size:cover;background-position:center}' +
     '.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tile{position:relative;overflow:hidden}' +
-    '.wrap{max-width:1120px;margin:0 auto;padding:0 24px}.grid{display:flex;flex-wrap:wrap;gap:22px}.card{flex:1 1 190px;max-width:360px;overflow:hidden}' +
+    '.wrap{max-width:1120px;margin:0 auto;padding:0 24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}.card{overflow:hidden}' +
     '.bts{display:flex;gap:10px}.bt{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:16px;text-decoration:none}' +
     '.sl-list{display:flex;flex-wrap:wrap;gap:12px 40px}.none{font-size:18px}' +
-    '@media(max-width:600px){h1{font-size:48px!important}.hero{min-height:480px}}';
+    '@media(max-width:600px){.hero{min-height:480px}}';
 
   var CSS = {
     A: 'body{background:#FFF8EC;color:#1D2A44;font-family:"Noto Sans TC",sans-serif}' +
@@ -110,7 +110,7 @@ var SiteGen = (function () {
       'main{padding:72px 0 40px}main h2{margin:0 0 8px;font-size:36px;font-weight:900}.lead{margin:0 0 32px;font-size:17px;color:#4a5570}' +
       '.card{background:#fff;border:3px solid #1D2A44;border-radius:20px;box-shadow:6px 6px 0 #1D2A44}' +
       '.num{height:64px;background:var(--c);display:flex;align-items:center;padding:0 20px;font-size:28px;font-weight:900;color:#fff}' +
-      '.cb{padding:20px;display:flex;flex-direction:column;gap:16px}.nm{font-size:24px;font-weight:900}' +
+      '.cb{padding:20px;display:flex;flex-direction:column;gap:16px}.nm{font-size:22px;font-weight:900;line-height:1.35}' +
       '.bt{border-radius:12px}.bp{background:#C2410C;color:#fff}.bv{background:#fff;color:#1D5FC2;border:2px solid #1D5FC2}.bt:hover{transform:translate(-2px,-2px)}' +
       '.staff{padding:32px 0 72px}.sw{max-width:1072px;margin:0 auto;background:#fff;border:3px dashed #C2410C;border-radius:20px;padding:32px}.staff h2{margin:0 0 20px;font-size:26px;font-weight:900}.st .r{font-weight:700;margin-right:12px}' +
       'footer{background:#1D2A44;color:#fff;text-align:center;padding:24px;font-size:15px}',
@@ -124,7 +124,7 @@ var SiteGen = (function () {
       '.bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#FF4D2E}' +
       'main{padding:72px 0 40px}main h2{margin:0 0 32px;font-size:40px;font-weight:900;font-style:italic}.lead{display:none}' +
       '.card{background:#171C24;border:2px solid #2A313C;border-radius:6px;padding:24px 20px}.card:hover{border-color:#FF4D2E}' +
-      '.num{font-family:"Bebas Neue",sans-serif;font-size:64px;line-height:.9;color:#FF4D2E}.cb{display:flex;flex-direction:column;gap:14px;margin-top:14px}.nm{font-size:24px;font-weight:900;font-style:italic}' +
+      '.num{font-family:"Bebas Neue",sans-serif;font-size:64px;line-height:.9;color:#FF4D2E}.cb{display:flex;flex-direction:column;gap:14px;margin-top:14px}.nm{font-size:22px;font-weight:900;font-style:italic;line-height:1.35}' +
       '.bt{border-radius:4px;font-weight:900}.bp{background:#FF4D2E;color:#0E1116}.bv{border:2px solid #fff;color:#fff}' +
       '.staff{padding:32px 0 72px}.sw{max-width:1072px;margin:0 auto;border-top:2px solid #2A313C;padding-top:32px}.staff h2{margin:0 0 20px;font-size:22px;font-style:italic}.st{display:flex;flex-direction:column}.st .r{font-size:14px;color:#9AA4B2}.st .n{font-size:18px;font-weight:700}' +
       'footer{background:#FF4D2E;color:#0E1116;text-align:center;padding:20px;font-size:15px;font-weight:700}',
@@ -135,7 +135,7 @@ var SiteGen = (function () {
       '.hero{flex:1 1 440px;border-radius:32px;background:#DCEBE1}' +
       'main{background:#fff;border-radius:40px 40px 0 0;padding:64px 0 40px}main h2{margin:0 0 8px;font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900}.lead{margin:0 0 32px;font-size:17px;color:#3F5A4D}' +
       '.card{background:#F3F8F4;border-radius:24px;padding:24px}.num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:#22694C;color:#fff;align-items:center;justify-content:center;font-weight:700}' +
-      '.cb{display:flex;flex-direction:column;gap:16px;margin-top:-44px}.nm{font-size:22px;font-weight:700;margin-left:56px;line-height:44px}.bts{flex-direction:column}' +
+      '.card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px 12px;align-content:start}.cb{display:contents}.nm{grid-column:2;align-self:center;font-size:20px;font-weight:700;line-height:1.35}.bts{grid-column:1/-1;flex-direction:column}' +
       '.bt{border-radius:999px}.bp{background:#22694C;color:#fff}.bv{background:#fff;color:#1F5F8B;border:2px solid #1F5F8B}' +
       '.staff{background:#fff;padding:8px 0 72px}.sw{max-width:1120px;margin:0 auto;padding:0 24px}.staff h2{font-family:"Noto Serif TC",serif;font-size:24px;margin:0 0 16px}.sl-list{gap:12px}.st{background:#F3F8F4;border-radius:999px;padding:10px 20px}.st .r{font-weight:700;margin-right:10px}' +
       'footer{background:#1F3A2E;color:#fff;text-align:center;padding:24px;font-size:15px}'
@@ -152,18 +152,22 @@ var SiteGen = (function () {
     var n = srcs.length;
     var heroH = st === 'C' ? (full ? 'height:min(80vh,720px)' : 'height:460px') : (full ? 'height:100vh;height:100svh;min-height:520px' : 'height:620px');
     var slides = slidesHTML(srcs, fx, STYLES[st].empty);
+    var nmLen = Math.max(4, Array.from(ev.name || '影音紀錄').length);
+    var cap = { A: [84, 1000], B: [92, 960], C: [64, 500] }[st];
+    var fs = Math.min(cap[0], Math.floor(cap[1] / nmLen));
+    var h1s = ' style="font-size:clamp(28px,calc(86vw / ' + nmLen + '),' + fs + 'px)"';
     var head = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(title) + '</title>\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=' + STYLES[st].font + '&display=swap" rel="stylesheet">\n' +
       '<style>' + BASE + CSS[st] + '.hero{' + heroH + '}' + carouselCSS(n, fx) + '</style>\n</head>\n<body>\n';
     var hero;
     if (st === 'A') {
       hero = '<header class="hero">' + slides + '<div class="ov"></div><div class="rb" aria-hidden="true"><i style="background:#F26B1D"></i><i style="background:#FFC531"></i><i style="background:#2BB673"></i><i style="background:#1E6FD9"></i><i style="background:#8E5BD9"></i></div>' +
-        '<div class="wrap hc">' + (badge ? '<div class="badge">' + esc(badge) + '</div>' : '') + '<h1>' + esc(ev.name || '影音紀錄') + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div></header>';
+        '<div class="wrap hc">' + (badge ? '<div class="badge">' + esc(badge) + '</div>' : '') + '<h1' + h1s + '>' + esc(ev.name || '影音紀錄') + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div></header>';
     } else if (st === 'B') {
       hero = '<header class="hero">' + slides + '<div class="ov"></div><div class="stripe" aria-hidden="true"></div><div class="stripe stripe2" aria-hidden="true"></div>' +
-        '<div class="wrap hc">' + (ev.tagEn ? '<div class="en">' + esc(ev.tagEn) + '</div>' : '') + '<h1>' + esc(ev.name || '影音紀錄') + '</h1><div class="meta">' + (badge ? '<span class="badge">' + esc(badge) + '</span>' : '') + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div><div class="bar"></div></header>';
+        '<div class="wrap hc">' + (ev.tagEn ? '<div class="en">' + esc(ev.tagEn) + '</div>' : '') + '<h1' + h1s + '>' + esc(ev.name || '影音紀錄') + '</h1><div class="meta">' + (badge ? '<span class="badge">' + esc(badge) + '</span>' : '') + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></div><div class="bar"></div></header>';
     } else {
-      hero = '<div class="top"><div class="tx">' + (badge ? '<div class="badge">' + esc(badge) + '</div>' : '') + '<h1>' + esc(ev.name || '影音紀錄') + '</h1>' + (ev.subtitle ? '<p class="sub">' + esc(ev.subtitle) + '</p>' : '') + (date ? '<div class="date">' + esc(date) + '</div>' : '') + '</div>' +
+      hero = '<div class="top"><div class="tx">' + (badge ? '<div class="badge">' + esc(badge) + '</div>' : '') + '<h1' + h1s + '>' + esc(ev.name || '影音紀錄') + '</h1>' + (ev.subtitle ? '<p class="sub">' + esc(ev.subtitle) + '</p>' : '') + (date ? '<div class="date">' + esc(date) + '</div>' : '') + '</div>' +
         '<div class="hero">' + slides + '</div></div>';
     }
     var main = '<main><div class="wrap"><h2>活動影音</h2><p class="lead">點選各項活動，觀看相片與影片</p><div class="grid">' + cardsHTML(ev) + '</div></div></main>';
