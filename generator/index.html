@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影音網頁產生器</title>
+<meta name="claude:search" content="影音網頁產生器是一個後台工具，用表單設定活動網頁的名稱、日期、工作人員和各活動的相片與影片連結，再產生每年風格不同的影音首頁。可上傳封面輪播相片、選擇風格與輪播效果、即時預覽，並下載網頁檔。類似網站產生器或活動相簿首頁製作工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F5F7,#111418);--card:light-dark(#FFFFFF,#1A1E24);--ink:light-dark(#1F2733,#E8EBF0);--mute:light-dark(#4B5563,#A3ABB8);--line:light-dark(#E1E4EA,#2B313A);--field:light-dark(#FFFFFF,#14171C);--fl:light-dark(#CDD2DA,#3A414C);--ac:light-dark(#1D5FC2,#6EA2F0);--acbg:light-dark(#F2F6FD,#1A2638);--ok:light-dark(#15803D,#4ADE80);--warn:light-dark(#B45309,#FBBF24);--bad:light-dark(#B91C1C,#F87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+input,select{height:42px;border:1px solid var(--fl);border-radius:8px;padding:0 12px;background:var(--field);font-size:16px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button{min-height:44px;padding:0 16px;border:1px solid var(--fl);background:var(--card);border-radius:8px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+:root[data-theme=dark] button.pri{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#0b1220}}
+button.add{border:1px dashed var(--ac);background:var(--acbg);color:var(--ac);font-weight:700}
+button.ic{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;color:var(--mute)}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1400px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:19px;font-weight:700}
+.logo b{width:36px;height:36px;border-radius:10px;background:var(--ac);display:grid;place-items:center}
+.pick{display:flex;align-items:center;gap:8px}.pick select{width:auto;max-width:260px}
+#status{font-size:13px;color:var(--mute);min-width:6em}
+</style>
+<header class="top"><div class="in">
+  <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>影音網頁產生器</div>
+  <div class="pick"><label for="evSel" style="flex-direction:row;align-items:center">活動網頁</label><select id="evSel" aria-label="選擇活動網頁"></select></div>
+  <button id="newBtn" type="button">＋ 新增</button>
+  <button id="copyBtn" type="button" title="複製目前設定成新的一份，清空日期、連結與輪播相片">複製成新的一年</button>
+  <button id="delBtn" type="button">刪除</button>
+  <button id="instBtn" type="button" hidden>安裝成桌面程式</button>
+  <span id="status" aria-live="polite"></span>
+</div></header>
+
+<style>
+.lay{max-width:1400px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.ed{flex:999 1 560px;display:flex;flex-direction:column;gap:20px}
+.pv{flex:1 1 440px;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1000px){.pv{position:static}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.box h2{margin:0 0 4px;font-size:18px}.hint{margin:0 0 16px;font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:14px}.row>label{flex:1 1 220px}
+.empty{max-width:640px;margin:60px auto;text-align:center}
+.empty h1{font-size:32px;line-height:1.2;margin:0 0 12px}
+</style>
+<div id="loadView" class="empty"><p class="hint" style="font-size:16px">讀取設定中…</p></div>
+<div id="emptyView" class="empty" hidden>
+  <h1>建立第一個活動影音網頁</h1>
+  <p class="hint" style="font-size:16px">建立後會先放好常見的運動會活動項目和工作人員職稱，你再改成實際內容。設定會自動存在雲端，換電腦也看得到。</p>
+  <button class="pri" id="firstBtn" type="button">建立運動會影音網頁</button>
+</div>
+
+<div id="mainView" class="lay" hidden>
+<div class="ed">
+
+<section class="box">
+  <h2>1. 基本資料</h2><p class="hint">會顯示在首頁封面。</p>
+  <div class="row">
+    <label>網頁名稱（封面大標題）<input data-k="name" maxlength="20"></label>
+    <label>副標題（可空白）<input data-k="subtitle" maxlength="40" placeholder="例：全校師生活力出發！"></label>
+    <label>學校名稱<input data-k="school" maxlength="30" placeholder="例：○○國民小學"></label>
+    <label>學年度<input data-k="year" inputmode="numeric" maxlength="4"></label>
+    <label>活動日期<input data-k="date" type="date"></label>
+    <label>英文小標（B 風格用，可空白）<input data-k="tagEn" maxlength="24"></label>
+  </div>
+</section>
+
+<style>
+.acts{display:flex;flex-direction:column}
+.ar{display:grid;grid-template-columns:auto minmax(0,9em) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ar .ord{display:flex;flex-direction:column}.ar .ord button{min-height:22px;height:22px;width:36px;padding:0;border:none;background:none;color:var(--mute);font-size:12px}
+.ar .lk{display:flex;flex-direction:column;gap:3px}.note{font-size:12px}.note.ok{color:var(--ok)}.note.warn{color:var(--warn)}.note.bad{color:var(--bad)}
+.ar input{height:40px;font-size:15px}
+.ahd{display:grid;grid-template-columns:36px minmax(0,9em) minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;font-size:13px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.ahd{display:none}.ar{grid-template-columns:auto minmax(0,1fr) auto}.ar .lk{grid-column:2/3}.ar .nmw{grid-column:2/3}.ar .del{grid-row:1;grid-column:3}}
+</style>
+<section class="box">
+  <h2>2. 活動按鈕</h2><p class="hint">貼上 Google 相簿或雲端硬碟的分享連結（權限設成「知道連結的任何人可查看」）。留空的按鈕不會出現；兩個都空，整個活動不顯示。</p>
+  <div class="ahd"><span>順序</span><span>活動名稱</span><span>相片連結</span><span>影片連結</span><span></span></div>
+  <div id="acts" class="acts"></div>
+  <button class="add" id="addAct" type="button" style="margin-top:14px">＋ 新增活動</button>
+</section>
+
+<style>
+.sr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;margin-bottom:10px}.sr input{height:40px;font-size:15px}
+</style>
+<section class="box">
+  <h2>3. 工作人員</h2><p class="hint">姓名空白的職稱不會顯示。</p>
+  <div id="staff"></div>
+  <button class="add" id="addStaff" type="button">＋ 新增工作人員</button>
+</section>
+
+<style>
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--fl);border-radius:10px;color:var(--ink);font-size:15px;cursor:pointer}
+.opt:has(input:checked){border:2px solid var(--ac);background:var(--acbg);font-weight:700}
+.opt input{width:18px;height:18px;margin:0}
+.sw3{width:48px;height:30px;border-radius:6px;display:flex;overflow:hidden;flex:none}
+.sub2{font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--ink)}
+.more{margin-top:14px;padding:12px 14px;border:1px dashed var(--fl);border-radius:10px;font-size:14px;color:var(--mute)}
+</style>
+<section class="box">
+  <h2>4. 封面風格與輪播</h2><p class="hint">按鈕內容不變，只換畫面風格。</p>
+  <div class="opts" role="radiogroup" aria-label="封面風格">
+    <label class="opt"><input type="radio" name="style" value="A"><span class="sw3" aria-hidden="true"><i style="flex:1;background:#C2410C"></i><i style="flex:1;background:#FFC531"></i><i style="flex:1;background:#15803D"></i><i style="flex:1;background:#1D5FC2"></i></span>A 活力彩虹</label>
+    <label class="opt"><input type="radio" name="style" value="B"><span class="sw3" aria-hidden="true" style="background:#0E1116;justify-content:flex-end"><i style="width:14px;background:#FF4D2E"></i></span>B 熱血競技</label>
+    <label class="opt"><input type="radio" name="style" value="C"><span class="sw3" aria-hidden="true" style="background:#DCEBE1;border:5px solid #F3F8F4"></span>C 清新校園</label>
+  </div>
+  <div class="more">都不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。</div>
+  <div class="sub2">輪播效果</div>
+  <div class="opts" role="radiogroup" aria-label="輪播效果" id="fxOpts"></div>
+  <div class="sub2">輪播高度</div>
+  <div class="opts" role="radiogroup" aria-label="輪播高度">
+    <label class="opt"><input type="radio" name="height" value="normal">一般（看得到部分按鈕）</label>
+    <label class="opt"><input type="radio" name="height" value="full">整個螢幕</label>
+  </div>
+</section>
+
+<style>
+.drop{border:2px dashed var(--fl);border-radius:10px;padding:22px 16px;text-align:center;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.drop.on{border-color:var(--ac);background:var(--acbg)}
+.drop strong{color:var(--ink)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:14px}
+.th{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--bg)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .tb{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:rgba(0,0,0,.55)}
+.th .tb button{min-height:36px;height:36px;width:36px;padding:0;border:none;background:none;color:#fff;font-size:16px}
+.th .no{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;border-radius:4px;padding:0 6px}
+#upMsg{font-size:13px;margin-top:8px;color:var(--mute)}
+</style>
+<section class="box">
+  <h2>5. 封面輪播相片</h2><p class="hint">5～8 張最適合。上傳時自動縮小成寬 1920、轉成 WebP。</p>
+  <label class="drop" id="drop"><input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+    <strong>點這裡選相片，或把相片拖進來</strong><span>最多 8 張</span></label>
+  <div id="upMsg" aria-live="polite"></div>
+  <div class="thumbs" id="thumbs"></div>
+</section>
+
+</div>
+
+<style>
+.pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pvbar h2{margin:0 auto 0 0;font-size:18px}
+.seg{display:flex;border:1px solid var(--fl);border-radius:8px;overflow:hidden}.seg button{border:none;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:var(--ac);color:#fff}
+.frame{position:relative;width:100%;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.frame iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.sz{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.gh{font-size:13px;color:var(--mute);line-height:1.7}
+#dlMsg{font-size:13px}
+</style>
+<aside class="pv box">
+  <div class="pvbar"><h2>6. 預覽與產生</h2>
+    <div class="seg" role="group" aria-label="預覽尺寸"><button type="button" id="pvDesk" aria-pressed="true">電腦</button><button type="button" id="pvPhone" aria-pressed="false">手機</button></div>
+  </div>
+  <div class="frame" id="frame"><iframe id="pv" title="首頁預覽"></iframe></div>
+  <div class="meter" aria-hidden="true"><i id="meterBar" style="width:0"></i></div>
+  <div class="sz"><span id="szText">首頁大小：—</span><span>上限 3 MB</span></div>
+  <button class="pri" id="dlBtn" type="button">下載網頁檔（zip）</button>
+  <div id="dlMsg" aria-live="polite"></div>
+  <p class="gh">要放到 GitHub：在對話中跟 Claude 說「把〈這份網頁名稱〉推上 GitHub」，Claude 會讀取這裡的設定直接推送；或把 zip 解壓縮後上傳。要放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>
+</aside>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
+.dlg>div{background:var(--card);border-radius:14px;padding:24px;max-width:420px;width:100%}
+.dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 18px;color:var(--mute)}
+.dlg .bb{display:flex;gap:10px;justify-content:flex-end}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+</style>
+<div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="bb"><button type="button" id="dlgNo">取消</button><button type="button" class="danger" id="dlgYes">確定</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="./sitegen.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const E = SiteGen.esc;
+const MAX_SLIDES = 8, LIMIT = 3 * 1024 * 1024;
+let db = null, assets = null, downloads = null;
+let events = [], cur = null, saveTimer = null, pvTimer = null, pvMode = 'desk', cloud = 'wait';
+
+function rocYear() { const d = new Date(); return String(d.getFullYear() - 1911 - (d.getMonth() < 7 ? 1 : 0)); }
+function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function blank() {
+  return { id: newId(), name: '運動會影音紀錄', subtitle: '全校師生活力出發！', school: '', year: rocYear(), date: '', tagEn: 'SPORTS DAY',
+    style: 'A', fx: 'fade', height: 'normal',
+    activities: ['開幕', '大會舞', '大隊接力', '趣味競賽', '閉幕'].map(n => ({ name: n, photo: '', video: '' })),
+    staff: ['攝影', '錄影', '剪輯', '網頁製作'].map(r => ({ role: r, names: '' })),
+    slides: [], updatedAt: Date.now() };
+}
+function label(ev) { return (ev.year ? ev.year + ' ' : '') + (ev.name || '未命名'); }
+
+function setStatus(t) { $('#status').textContent = t; }
+
+/* ---------- 雲端 ---------- */
+function persist() {
+  if (!cur) return;
+  cur.updatedAt = Date.now();
+  clearTimeout(saveTimer);
+  setStatus(db ? '儲存中…' : '');
+  saveTimer = setTimeout(async () => {
+    try { localStorage.setItem('vgen-cur', cur.id); } catch (e) {}
+    if (!db) { setStatus(cloud === 'none' ? '未連上雲端，資料不會保存' : ''); return; }
+    try { await db.doc('events/' + cur.id).set(JSON.parse(JSON.stringify(cur))); setStatus('已儲存'); }
+    catch (e) { setStatus('未能儲存，稍後再試'); }
+  }, 700);
+}
+async function loadAll() {
+  const tm = setTimeout(() => { if (cloud === 'wait') { setStatus('雲端回應較慢…'); } }, 10000);
+  try {
+    const snap = await db.collection('events').get();
+    events = snap.docs.map(d => d.data()).filter(x => x && x.id).map(x => JSON.parse(JSON.stringify(x)));
+    events.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    cloud = 'ok';
+  } catch (e) { cloud = 'err'; setStatus('讀取雲端失敗，請重新整理'); }
+  clearTimeout(tm);
+  let want = null; try { want = localStorage.getItem('vgen-cur'); } catch (e) {}
+  cur = events.find(e => e.id === want) || events[0] || null;
+  showAll();
+}
+
+/* ---------- 畫面 ---------- */
+function showAll() {
+  $('#loadView').hidden = true;
+  $('#emptyView').hidden = !!cur;
+  $('#mainView').hidden = !cur;
+  ['#evSel', '#copyBtn', '#delBtn'].forEach(s => $(s).disabled = !cur);
+  $('#evSel').innerHTML = events.map(e => '<option value="' + E(e.id) + '">' + E(label(e)) + '</option>').join('');
+  if (!cur) return;
+  $('#evSel').value = cur.id;
+  document.querySelectorAll('[data-k]').forEach(i => { i.value = cur[i.dataset.k] || ''; });
+  document.querySelectorAll('input[name=style]').forEach(i => i.checked = i.value === cur.style);
+  document.querySelectorAll('input[name=fx]').forEach(i => i.checked = i.value === cur.fx);
+  document.querySelectorAll('input[name=height]').forEach(i => i.checked = i.value === cur.height);
+  drawActs(); drawStaff(); drawThumbs(); preview(true);
+}
+function noteFor(u) {
+  const k = SiteGen.linkKind(u);
+  return '<span class="note ' + (k.ok ? 'ok' : k.empty ? 'warn' : 'bad') + '">' + E(k.label) + '</span>';
+}
+function drawActs() {
+  const n = cur.activities.length;
+  $('#acts').innerHTML = cur.activities.map((a, i) =>
+    '<div class="ar" data-i="' + i + '">' +
+    '<div class="ord"><button type="button" data-mv="-1" aria-label="上移" ' + (i ? '' : 'disabled') + '>▲</button><button type="button" data-mv="1" aria-label="下移" ' + (i < n - 1 ? '' : 'disabled') + '>▼</button></div>' +
+    '<div class="nmw"><input data-f="name" aria-label="活動名稱" value="' + E(a.name) + '" maxlength="16"></div>' +
+    '<div class="lk"><input data-f="photo" aria-label="相片連結" placeholder="相片連結" value="' + E(a.photo) + '">' + noteFor(a.photo) + '</div>' +
+    '<div class="lk"><input data-f="video" aria-label="影片連結" placeholder="影片連結" value="' + E(a.video) + '">' + noteFor(a.video) + '</div>' +
+    '<button type="button" class="ic del" data-del aria-label="刪除此活動"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>'
+  ).join('');
+}
+function drawStaff() {
+  $('#staff').innerHTML = cur.staff.map((s, i) =>
+    '<div class="sr" data-i="' + i + '"><input data-f="role" aria-label="職稱" value="' + E(s.role) + '" maxlength="10"><input data-f="names" aria-label="姓名" placeholder="姓名，多人用頓號分隔" value="' + E(s.names) + '">' +
+    '<button type="button" class="ic" data-del aria-label="刪除此職稱"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+  ).join('');
+}
+function drawThumbs() {
+  const s = cur.slides || [];
+  $('#thumbs').innerHTML = s.map((x, i) =>
+    '<div class="th" data-i="' + i + '"><img src="' + E(x.url) + '" alt="輪播相片 ' + (i + 1) + '"><span class="no">' + (i + 1) + '</span><div class="tb">' +
+    '<button type="button" data-mv="-1" aria-label="往前" ' + (i ? '' : 'disabled') + '>◀</button><button type="button" data-del aria-label="移除這張">✕</button><button type="button" data-mv="1" aria-label="往後" ' + (i < s.length - 1 ? '' : 'disabled') + '>▶</button></div></div>'
+  ).join('');
+  $('#drop').style.display = s.length >= MAX_SLIDES ? 'none' : '';
+  sizeMeter();
+}
+function sizeMeter() {
+  const imgs = (cur.slides || []).reduce((t, x) => t + (x.size || 0), 0);
+  const total = imgs + SiteGen.build(cur, (cur.slides || []).map((x, i) => 'images/slide-' + (i + 1) + '.webp')).length;
+  const mb = total / 1048576;
+  $('#szText').textContent = '首頁大小：約 ' + (mb < 0.1 ? Math.max(1, Math.round(total / 1024)) + ' KB' : mb.toFixed(1) + ' MB');
+  const bar = $('#meterBar');
+  bar.style.width = Math.min(100, total / LIMIT * 100) + '%';
+  bar.style.background = total > LIMIT ? 'var(--bad)' : 'var(--ok)';
+}
+
+/* ---------- 預覽 ---------- */
+function fitFrame() {
+  const fr = $('#frame'), ifr = $('#pv');
+  const cw = fr.clientWidth, ch = fr.clientHeight;
+  const w = pvMode === 'desk' ? 1280 : 390;
+  const sc = Math.min(1, cw / w);
+  ifr.style.width = w + 'px';
+  ifr.style.height = (ch / sc) + 'px';
+  ifr.style.transform = 'scale(' + sc + ')';
+  ifr.style.left = pvMode === 'desk' ? '0' : Math.max(0, (cw - w * sc) / 2) + 'px';
+}
+function preview(now) {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => {
+    if (!cur) return;
+    $('#pv').srcdoc = SiteGen.build(cur, (cur.slides || []).map(x => x.url));
+    sizeMeter();
+  }, now ? 0 : 500);
+}
+const roFrame = new ResizeObserver(fitFrame); roFrame.observe($('#frame'));
+function setMode(m) { pvMode = m; $('#pvDesk').setAttribute('aria-pressed', m === 'desk'); $('#pvPhone').setAttribute('aria-pressed', m === 'phone'); fitFrame(); }
+$('#pvDesk').addEventListener('click', () => setMode('desk'));
+$('#pvPhone').addEventListener('click', () => setMode('phone'));
+
+function changed(redraw) { persist(); preview(); if (redraw === 'sel') { const o = $('#evSel').selectedOptions[0]; if (o) o.textContent = label(cur); } }
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { cur[i.dataset.k] = i.value.trim() ? i.value : ''; changed(['name', 'year'].includes(i.dataset.k) ? 'sel' : ''); }));
+$('#fxOpts').innerHTML = Object.keys(SiteGen.FX).map(k => '<label class="opt"><input type="radio" name="fx" value="' + k + '">' + E(SiteGen.FX[k]) + '</label>').join('');
+['style', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; changed(); } })));
+
+$('#acts').addEventListener('input', e => {
+  const row = e.target.closest('.ar'); if (!row || !e.target.dataset.f) return;
+  const a = cur.activities[+row.dataset.i]; a[e.target.dataset.f] = e.target.value;
+  if (e.target.dataset.f !== 'name') { const k = SiteGen.linkKind(e.target.value), nt = e.target.nextElementSibling; nt.className = 'note ' + (k.ok ? 'ok' : k.empty ? 'warn' : 'bad'); nt.textContent = k.label; }
+  changed();
+});
+$('#acts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.ar').dataset.i;
+  if (b.dataset.mv) { const j = i + +b.dataset.mv; const L = cur.activities; [L[i], L[j]] = [L[j], L[i]]; drawActs(); changed(); }
+  else if ('del' in b.dataset) { const a = cur.activities[i]; ask('刪除活動「' + (a.name || '未命名') + '」？', '這一列的相片和影片連結會一起刪除。', () => { cur.activities.splice(i, 1); drawActs(); changed(); }); }
+});
+$('#addAct').addEventListener('click', () => { cur.activities.push({ name: '', photo: '', video: '' }); drawActs(); const ins = $('#acts').querySelectorAll('input[data-f=name]'); ins[ins.length - 1].focus(); changed(); });
+
+$('#staff').addEventListener('input', e => { const row = e.target.closest('.sr'); if (!row) return; cur.staff[+row.dataset.i][e.target.dataset.f] = e.target.value; changed(); });
+$('#staff').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b) return; cur.staff.splice(+b.closest('.sr').dataset.i, 1); drawStaff(); changed(); });
+$('#addStaff').addEventListener('click', () => { cur.staff.push({ role: '', names: '' }); drawStaff(); const ins = $('#staff').querySelectorAll('input[data-f=role]'); ins[ins.length - 1].focus(); changed(); });
+
+$('#thumbs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.closest('.th').dataset.i, L = cur.slides;
+  if (b.dataset.mv) { const j = i + +b.dataset.mv; [L[i], L[j]] = [L[j], L[i]]; }
+  else L.splice(i, 1);
+  drawThumbs(); changed();
+});
+
+/* ---------- 上傳相片 ---------- */
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const sc = Math.min(1, 1920 / bmp.width, 1920 / bmp.height);
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close && bmp.close();
+  return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('壓縮失敗')), 'image/webp', 0.8));
+}
+async function addFiles(list) {
+  if (!cur) return;
+  const files = [...list].filter(f => /^image\//.test(f.type));
+  if (!files.length) return;
+  if (!assets) { $('#upMsg').textContent = '目前無法上傳相片（需要以編輯者身分在 Claude 中開啟）。'; return; }
+  const room = MAX_SLIDES - cur.slides.length;
+  const todo = files.slice(0, room);
+  let done = 0;
+  for (const f of todo) {
+    $('#upMsg').textContent = '處理中 ' + (done + 1) + ' / ' + todo.length + '：' + f.name;
+    try {
+      const blob = await shrink(f);
+      const r = await assets.upload(blob);
+      cur.slides.push({ id: r.id, url: r.url || '/_blob/' + r.id, size: r.sizeBytes || blob.size });
+      done++; drawThumbs(); changed();
+    } catch (e) { $('#upMsg').textContent = '「' + f.name + '」上傳失敗：' + (e && e.message ? e.message : '請再試一次'); return; }
+  }
+  $('#upMsg').textContent = '已加入 ' + done + ' 張' + (files.length > room ? '（超過 8 張的部分沒有加入）' : '') + '。';
+}
+$('#fileIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ---------- 新增 / 複製 / 刪除 / 切換 ---------- */
+function useEv(ev) { events.unshift(ev); cur = ev; showAll(); persist(); }
+$('#firstBtn').addEventListener('click', () => useEv(blank()));
+$('#newBtn').addEventListener('click', () => useEv(blank()));
+$('#copyBtn').addEventListener('click', () => {
+  const c = JSON.parse(JSON.stringify(cur));
+  c.id = newId(); c.date = ''; c.slides = [];
+  if (/^\d+$/.test(c.year)) c.year = String(+c.year + 1);
+  c.activities.forEach(a => { a.photo = ''; a.video = ''; });
+  useEv(c);
+  setStatus('已複製，請改日期、連結和輪播相片');
+});
+$('#delBtn').addEventListener('click', () => ask('刪除「' + label(cur) + '」？', '這份設定會從雲端刪除，無法復原。已經放上網的首頁不受影響。', async () => {
+  const id = cur.id;
+  try { if (db) await db.doc('events/' + id).delete(); } catch (e) { setStatus('刪除失敗'); return; }
+  events = events.filter(e => e.id !== id); cur = events[0] || null; showAll(); setStatus('已刪除');
+}));
+$('#evSel').addEventListener('change', e => { cur = events.find(x => x.id === e.target.value) || cur; try { localStorage.setItem('vgen-cur', cur.id); } catch (er) {} showAll(); });
+
+let dlgYes = null;
+function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlg').hidden = false; $('#dlgNo').focus(); }
+$('#dlgNo').addEventListener('click', () => { $('#dlg').hidden = true; });
+$('#dlgYes').addEventListener('click', () => { $('#dlg').hidden = true; if (dlgYes) dlgYes(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg').hidden = true; });
+
+/* ---------- 下載 ---------- */
+$('#dlBtn').addEventListener('click', async () => {
+  const msg = $('#dlMsg');
+  if (!window.JSZip) { msg.textContent = '壓縮工具沒有載入，請重新整理頁面。'; return; }
+  if (!downloads) { msg.textContent = '這個畫面無法下載檔案（請在 Claude 中以擁有者身分開啟）。'; return; }
+  msg.textContent = '打包中…';
+  try {
+    const zip = new JSZip();
+    const names = cur.slides.map((x, i) => 'images/slide-' + (i + 1) + '.webp');
+    zip.file('index.html', SiteGen.build(cur, names));
+    for (let i = 0; i < cur.slides.length; i++) {
+      const r = await fetch(cur.slides[i].url);
+      if (!r.ok) throw new Error('第 ' + (i + 1) + ' 張相片讀取失敗');
+      zip.file(names[i], await r.blob());
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const fn = (label(cur).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '影音網頁') + '.zip';
+    await downloads.save({ filename: fn, data: blob });
+    msg.textContent = '已產生「' + fn + '」。';
+  } catch (e) { msg.textContent = (e && e.message) ? '沒有完成：' + e.message : '沒有完成下載。'; }
+});
+
+/* ---------- 啟動 ---------- */
+setStatus('連線雲端中…');
+(async () => {
+  const use = window.claude && window.claude.use;
+  if (!use) { cloud = 'none'; setStatus('未連上雲端'); showAll(); return; }
+  claude.use('assets').then(a => { assets = a; });
+  claude.use('downloads').then(d => { downloads = d; });
+  claude.use('desktop').then(async d => {
+    try {
+      const ins = d && d.install; if (!ins) return;
+      const st = await ins.state(), b = $('#instBtn');
+      if (st === 'available') { b.hidden = false; b.onclick = () => ins.request().catch(() => {}); }
+      else if (st === 'installed' && ins.open) { b.hidden = false; b.textContent = '用桌面程式開啟'; b.onclick = () => ins.open(); }
+    } catch (e) {}
+  });
+  db = await claude.use('db');
+  if (!db) { cloud = 'none'; setStatus('未連上雲端，資料不會保存'); showAll(); return; }
+  setStatus('');
+  loadAll();
+})();
+}
+</script>
+</body>
+</html>
