@@ -7,7 +7,7 @@ src, out = sys.argv[1], sys.argv[2]
 
 GUIDE = """<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
 <h3 id="gT">申請免費網站，放上你的影音網頁</h3>
-<p>先在右邊按「下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
+<p>先在右邊按「完成製作後下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
 <h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
 <ol>
 <li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
@@ -53,12 +53,15 @@ rep('設定會自動存在雲端，換電腦也看得到。',
 rep('還是不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。',
     '還是不滿意？可以把這套程式交給任何 AI（Claude、ChatGPT、Gemini…）請它在 sitegen.js 的 STYLES 裡加入新風格。')
 rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網頁名稱〉推上 GitHub」，Claude 會讀取這裡的設定直接推送；或把 zip 解壓縮後到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>',
-    '<p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是<b>一個完整的網站資料夾</b>（index.html ＋ images 資料夾），把它<b>整個</b>上傳到網站空間就完成了；只傳 index.html 的話封面輪播會是空的。不想管資料夾，就按「下載單一檔案」，只要上傳那一個 index.html。各活動的相片和影片放在 Google 相簿或雲端硬碟、貼上連結即可，不用上傳。</p>'
-    '<p class="gh">放到 GitHub：到 repo 按「Add file → Upload files」上傳。放學校 IIS：把整個資料夾複製到網站目錄。</p>'
+    '<p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是一個完整的網站資料，把它整個上傳到網站空間或傳給別人就完成了。</p>'
     '<button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button>'
-    '<p class="gh"><b>記得備份：</b>資料只存在這台電腦的這個瀏覽器裡。清除瀏覽器資料、換電腦或換瀏覽器都會看不到，做完請按上方「匯出設定檔」存一份。</p>'
-    '<p class="gh"><b>隱私提醒：</b>放到網路上的網頁是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。</p>'
-    '<p class="gh">想把整套程式放到自己的電腦或網站：<a href="video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>')
+    '<p class="gh">想把這套製作程式存到自己的電腦或網站：<a href="https://juj58612.github.io/Video-and-audio-web-page-creation/maker/video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>'
+    '<div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px">'
+    '<li>相片先在 Google 相簿做好相簿，影片放在 Google 雲端硬碟，並做好共享設定（知道連結的任何人都可以查看）。</li>'
+    '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
+    '<li>完成製作後下載，就能分享或放到免費網站。</li>'
+    '<li>如果沒有網站可以上傳，按「下載單一檔案」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
+    '</ol></div>')
 rep('<div class="dlg" id="dlg" hidden>', GUIDE + '<div class="dlg" id="dlg" hidden>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="./lib/jszip.min.js"></script>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>', '<script src="./lib/Sortable.min.js"></script>')
