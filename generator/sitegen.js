@@ -219,7 +219,7 @@ var SiteGen = (function () {
     '.wrap{max-width:1120px;margin:0 auto;padding:0 24px}' +
     '.tx{display:flex;flex-direction:column;gap:14px}.badge{align-self:flex-start}h1{margin:0;color:var(--hd)}.sub{margin:0;color:var(--sub,var(--hd))}.date{color:var(--sub,var(--hd))}' +
     /* 滿版疊字 */
-    '.L-over .tx{position:relative;height:100%;justify-content:flex-end;padding-bottom:72px}.L-over h1,.L-over .sub{color:var(--on);text-shadow:var(--tsh,none)}' +
+    '.L-over .tx{position:relative;height:100%;justify-content:flex-end;padding-bottom:72px}.L-over h1,.L-over .sub{color:var(--on);text-shadow:var(--tsh,0 2px 14px rgba(0,0,0,.4))}' +
     '.L-over.pb .badge{background:var(--pc);color:#fff;padding:6px 16px;border-radius:999px}' +
     /* 標題卡片 */
     '.bandw{position:relative;z-index:2;margin-top:-110px}.band{background:var(--bb);padding:28px 32px;max-width:760px}' +
