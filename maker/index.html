@@ -70,8 +70,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 <div id="loadView" class="empty"><p class="hint" style="font-size:16px">讀取設定中…</p></div>
 <div id="emptyView" class="empty" hidden>
   <h1>建立第一個活動影音網頁</h1>
-  <p class="hint" style="font-size:16px">建立後會先放好常見的運動會活動項目和工作人員職稱，你再改成實際內容。設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。</p>
-  <button class="pri" id="firstBtn" type="button">建立運動會影音網頁</button>
+  <p class="hint" style="font-size:16px">建立時可以選範本（運動會、校慶、畢業典禮或空白），會先放好常見的活動項目和工作人員職稱，你再改成實際內容。設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。</p>
+  <button class="pri" id="firstBtn" type="button">建立影音網頁</button>
 </div>
 
 <div id="mainView" class="lay" hidden>
@@ -237,18 +237,50 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
   <div class="frame" id="frame"><iframe id="pv" title="首頁預覽"></iframe></div>
   <div class="meter" aria-hidden="true"><i id="meterBar" style="width:0"></i></div>
   <div class="sz"><span id="szText">首頁大小：—</span><span>建議 6 MB 以內</span></div>
-  <button class="pri" id="dlBtn" type="button">下載網頁檔（zip）</button>
+  <div class="dlrow"><button class="pri" id="dlBtn" type="button">下載網頁檔（zip）</button><button id="dl1Btn" type="button" title="把輪播相片包進同一個檔案，只要上傳這一個檔案">下載單一檔案</button></div>
   <div id="dlMsg" aria-live="polite"></div>
-  <p class="gh">放到 GitHub：把 zip 解壓縮後，到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p><p class="gh"><b>記得備份：</b>資料只存在這台電腦的這個瀏覽器裡。清除瀏覽器資料、換電腦或換瀏覽器都會看不到，做完請按上方「匯出設定檔」存一份。</p><p class="gh">想把整套程式放到自己的電腦或網站：<a href="video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>
+  <p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是<b>一個完整的網站資料夾</b>（index.html ＋ images 資料夾），把它<b>整個</b>上傳到網站空間就完成了；只傳 index.html 的話封面輪播會是空的。不想管資料夾，就按「下載單一檔案」，只要上傳那一個 index.html。各活動的相片和影片放在 Google 相簿或雲端硬碟、貼上連結即可，不用上傳。</p><p class="gh">放到 GitHub：到 repo 按「Add file → Upload files」上傳。放學校 IIS：把整個資料夾複製到網站目錄。</p><button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button><p class="gh"><b>記得備份：</b>資料只存在這台電腦的這個瀏覽器裡。清除瀏覽器資料、換電腦或換瀏覽器都會看不到，做完請按上方「匯出設定檔」存一份。</p><p class="gh"><b>隱私提醒：</b>放到網路上的網頁是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。</p><p class="gh">想把整套程式放到自己的電腦或網站：<a href="video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>
 </aside>
 </div>
 
 <style>
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:20}
 .dlg>div{background:var(--card);border-radius:14px;padding:24px;max-width:420px;width:100%}
+.tplg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.tplg button{min-height:64px;text-align:left;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.tplg small{color:var(--mute);font-size:12px;font-weight:400}
+.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dlrow .pri{flex:1 1 200px}.dlrow #dl1Btn{flex:1 1 160px}
+.dlg>div.guide{max-width:640px;max-height:88vh;overflow:auto}.guide h4{margin:18px 0 6px;font-size:16px}.guide ol{margin:0;padding-left:22px;line-height:1.75;font-size:14px}.guide p{font-size:14px}.guide .warn{color:#b45309;margin-top:14px}
 .dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 18px;color:var(--mute)}.dlg .bb{display:flex;gap:10px;justify-content:flex-end}
 button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
 </style>
+<div class="dlg" id="tplDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="tplT"><h3 id="tplT">建立影音網頁：選一個範本</h3><p>會先放好常見的活動項目，之後都可以改。</p>
+<div class="tplg"><button type="button" data-tpl="sports">運動會<small>開幕、大會舞、大隊接力…</small></button><button type="button" data-tpl="anniv">校慶<small>典禮、表演、園遊會…</small></button><button type="button" data-tpl="grad">畢業典禮<small>入場、頒獎、致詞…</small></button><button type="button" data-tpl="blank">空白<small>只有一個活動，自己加</small></button></div>
+<div class="bb"><button type="button" id="tplNo">取消</button></div></div></div>
+<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
+<h3 id="gT">申請免費網站，放上你的影音網頁</h3>
+<p>先在右邊按「下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
+<h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
+<ol>
+<li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
+<li>把<b>解壓縮後的整個資料夾</b>拖進畫面中間的框框。（用單一檔案的話：新建一個資料夾，把 index.html 放進去，再拖這個資料夾。）</li>
+<li>幾秒後會出現一個結尾是 <b>.netlify.app</b> 的網址，點開就能看到你的網頁。</li>
+<li><b>一定要認領：</b>沒有註冊認領的網站，很快就會被自動刪除。按畫面上的認領（Claim）或註冊，可以用 Google 帳號或 Email 免費註冊，網址就會一直保留。</li>
+<li>以後要更新：登入 Netlify，點你的網站 → Deploys，把新的資料夾拖到下方的拖放區即可，網址不變。</li>
+<li>網址名稱是亂數，可以在網站設定（Site configuration）裡改成好記的名字。</li>
+</ol>
+<h4>方法二　GitHub Pages（步驟較多，適合每年都放同一個地方）</h4>
+<ol>
+<li>到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 免費註冊帳號。</li>
+<li>右上角「＋」→ New repository，取個英文名字（例如 sports-day），選 <b>Public</b>，按 Create repository。</li>
+<li>在 repository 裡按「uploading an existing file」或「Add file → Upload files」，把解壓縮後資料夾<b>裡面的</b> index.html 和 images 資料夾一起拖進去，按 Commit changes。</li>
+<li>到 Settings → 左側 Pages → Source 選「Deploy from a branch」→ Branch 選 main → Save。</li>
+<li>等 1～2 分鐘，網址會是 <b>https://你的帳號.github.io/repository名稱/</b>。</li>
+<li>以後要更新：再上傳一次，同名檔案會被取代。</li>
+</ol>
+<h4>學校網站（IIS）</h4>
+<p>請學校網管把整個資料夾複製到網站目錄即可。</p>
+<p class="warn">提醒：這些免費網站都是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。</p>
+<div class="bb"><button type="button" class="pri" id="guideClose">知道了</button></div>
+</div></div>
 <div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="bb"><button type="button" id="dlgNo">取消</button><button type="button" class="danger" id="dlgYes">確定</button></div></div></div>
 
 <script src="./lib/jszip.min.js"></script>
@@ -267,10 +299,17 @@ const TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 
 function rocYear() { const d = new Date(); return String(d.getFullYear() - 1911 - (d.getMonth() < 7 ? 1 : 0)); }
 function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function blank() {
-  return { id: newId(), name: '運動會影音紀錄', subtitle: '全校師生活力出發！', school: '', year: rocYear(), date: '', tagEn: 'SPORTS DAY',
+const TPL = {
+  sports: { name: '運動會影音紀錄', subtitle: '全校師生活力出發！', tagEn: 'SPORTS DAY', acts: ['開幕', '大會舞', '大隊接力', '趣味競賽', '閉幕'] },
+  anniv: { name: '校慶影音紀錄', subtitle: '一起慶祝學校的生日！', tagEn: 'ANNIVERSARY', acts: ['慶祝典禮', '學生表演', '園遊會', '成果展', '師生合影'] },
+  grad: { name: '畢業典禮影音紀錄', subtitle: '帶著祝福，勇敢啟航', tagEn: 'GRADUATION', acts: ['畢業生入場', '頒獎', '致詞', '溫馨時刻', '撥穗與歡送'] },
+  blank: { name: '活動影音紀錄', subtitle: '', tagEn: '', acts: ['活動一'] }
+};
+function blank(kind) {
+  const T = TPL[kind] || TPL.sports;
+  return { id: newId(), name: T.name, subtitle: T.subtitle, school: '', year: rocYear(), date: '', tagEn: T.tagEn,
     style: 'comic', palette: 0, fx: 'fade', height: 'normal',
-    activities: ['開幕', '大會舞', '大隊接力', '趣味競賽', '閉幕'].map(n => ({ name: n, photo: '', video: '', hasPhoto: true, hasVideo: true })),
+    activities: T.acts.map(n => ({ name: n, photo: '', video: '', hasPhoto: true, hasVideo: true })),
     showStaff: true, staff: ['攝影與錄影', '後製與網頁'].map(r => ({ role: r, names: '', show: true })),
     units: [{ name: '', role: '製作', show: true }, { name: '', role: '策劃', show: true }], layout: 'auto',
     slides: [], updatedAt: Date.now() };
@@ -633,8 +672,11 @@ drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 
 /* ---------- 新增 / 複製 / 刪除 / 切換 ---------- */
 function useEv(ev) { events.unshift(ev); cur = ev; showAll(); persist(); }
-$('#firstBtn').addEventListener('click', () => useEv(blank()));
-$('#newBtn').addEventListener('click', () => useEv(blank()));
+$('#firstBtn').addEventListener('click', pickTpl);
+function pickTpl() { $('#tplDlg').hidden = false; $('#tplDlg [data-tpl]').focus(); }
+$('#newBtn').addEventListener('click', pickTpl);
+$('#tplNo').addEventListener('click', () => { $('#tplDlg').hidden = true; });
+$('#tplDlg').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; $('#tplDlg').hidden = true; useEv(blank(b.dataset.tpl)); });
 $('#copyBtn').addEventListener('click', () => {
   const c = JSON.parse(JSON.stringify(cur));
   c.id = newId(); c.date = ''; c.slides = [];
@@ -653,7 +695,7 @@ let dlgYes = null;
 function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlg').hidden = false; $('#dlgNo').focus(); }
 $('#dlgNo').addEventListener('click', () => { $('#dlg').hidden = true; });
 $('#dlgYes').addEventListener('click', () => { $('#dlg').hidden = true; if (dlgYes) dlgYes(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').hidden) $('#dlg').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
 
 /* ---------- 下載 ---------- */
 $('#dlBtn').addEventListener('click', async () => {
@@ -665,6 +707,7 @@ $('#dlBtn').addEventListener('click', async () => {
     const zip = new JSZip();
     const names = cur.slides.map((x, i) => 'images/slide-' + (i + 1) + '.webp');
     zip.file('index.html', SiteGen.build(cur, names));
+    zip.file('上傳說明.txt', UPLOAD_TXT);
     for (let i = 0; i < cur.slides.length; i++) {
       const r = await fetch(cur.slides[i].url);
       if (!r.ok) throw new Error('第 ' + (i + 1) + ' 張相片讀取失敗');
@@ -673,11 +716,54 @@ $('#dlBtn').addEventListener('click', async () => {
     const blob = await zip.generateAsync({ type: 'blob' });
     const fn = (label(cur).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '影音網頁') + '.zip';
     await downloads.save({ filename: fn, data: blob });
-    msg.textContent = '已產生「' + fn + '」。';
+    msg.innerHTML = '已產生「' + E(fn) + '」。<br><b>上傳時：</b>先解壓縮，把裡面的 <b>index.html 和 images 資料夾一起</b>上傳（只傳 index.html 的話，封面輪播會是空的）。上傳說明.txt 不用上傳。';
     markPub('下載 zip');
   } catch (e) { msg.textContent = (e && e.message) ? '沒有完成：' + e.message : '沒有完成下載。'; }
 });
 
+const UPLOAD_TXT = [
+  '影音網頁 上傳說明',
+  '',
+  '這個資料夾就是一個完整的網站：',
+  '  index.html  …… 首頁',
+  '  images 資料夾 …… 封面輪播相片',
+  '',
+  '上傳時請把 index.html 和 images 資料夾「一起」上傳，資料夾名稱不要改。',
+  '只上傳 index.html 的話，封面輪播會是空白的。',
+  '（這份上傳說明.txt 不用上傳。）',
+  '',
+  '各活動的相片和影片放在 Google 相簿或雲端硬碟，按鈕已經連過去，不用上傳。',
+  '',
+  '可以放在哪裡：',
+  '  1. Netlify Drop（最簡單）：打開 https://app.netlify.com/drop ，把整個資料夾拖進去，再免費註冊認領網站，網址就會一直保留。',
+  '  2. GitHub Pages：建立 repository，上傳檔案，在 Settings → Pages 開啟。',
+  '  3. 學校網站（IIS）：把整個資料夾複製到網站目錄。',
+  '',
+  '提醒：放到網路上的網頁是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。'
+].join('\r\n');
+
+$('#dl1Btn').addEventListener('click', async () => {
+  const msg = $('#dlMsg');
+  if (!downloads) { msg.textContent = '這個瀏覽器無法下載檔案。'; return; }
+  msg.textContent = '產生中…';
+  try {
+    const srcs = [];
+    for (let i = 0; i < cur.slides.length; i++) {
+      const r = await fetch(cur.slides[i].url);
+      if (!r.ok) throw new Error('第 ' + (i + 1) + ' 張相片讀取失敗');
+      const b = await r.blob();
+      srcs.push(await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }));
+    }
+    const html = SiteGen.build(cur, srcs);
+    await downloads.save({ filename: 'index.html', data: new Blob([html], { type: 'text/html' }) });
+    msg.innerHTML = '已產生「index.html」（約 ' + (html.length / 1048576).toFixed(1) + ' MB，輪播相片已包在裡面）。<br><b>上傳時：</b>只要上傳這一個檔案，檔名保持 index.html。';
+    markPub('下載單一檔案');
+  } catch (e) { msg.textContent = (e && e.message) ? '沒有完成：' + e.message : '沒有完成下載。'; }
+});
+
+
+$('#guideBtn').addEventListener('click', () => { $('#guideDlg').hidden = false; $('#guideClose').focus(); });
+$('#guideClose').addEventListener('click', () => { $('#guideDlg').hidden = true; });
 
 /* ---------- 匯出／匯入設定檔（獨立版） ---------- */
 $('#expBtn').addEventListener('click', async () => {

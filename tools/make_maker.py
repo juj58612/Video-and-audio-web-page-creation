@@ -4,6 +4,35 @@
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
+
+GUIDE = """<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
+<h3 id="gT">申請免費網站，放上你的影音網頁</h3>
+<p>先在右邊按「下載網頁檔（zip）」並解壓縮，或按「下載單一檔案」。各活動的相片和影片放在 Google，不用上傳。</p>
+<h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
+<ol>
+<li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
+<li>把<b>解壓縮後的整個資料夾</b>拖進畫面中間的框框。（用單一檔案的話：新建一個資料夾，把 index.html 放進去，再拖這個資料夾。）</li>
+<li>幾秒後會出現一個結尾是 <b>.netlify.app</b> 的網址，點開就能看到你的網頁。</li>
+<li><b>一定要認領：</b>沒有註冊認領的網站，很快就會被自動刪除。按畫面上的認領（Claim）或註冊，可以用 Google 帳號或 Email 免費註冊，網址就會一直保留。</li>
+<li>以後要更新：登入 Netlify，點你的網站 → Deploys，把新的資料夾拖到下方的拖放區即可，網址不變。</li>
+<li>網址名稱是亂數，可以在網站設定（Site configuration）裡改成好記的名字。</li>
+</ol>
+<h4>方法二　GitHub Pages（步驟較多，適合每年都放同一個地方）</h4>
+<ol>
+<li>到 <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a> 免費註冊帳號。</li>
+<li>右上角「＋」→ New repository，取個英文名字（例如 sports-day），選 <b>Public</b>，按 Create repository。</li>
+<li>在 repository 裡按「uploading an existing file」或「Add file → Upload files」，把解壓縮後資料夾<b>裡面的</b> index.html 和 images 資料夾一起拖進去，按 Commit changes。</li>
+<li>到 Settings → 左側 Pages → Source 選「Deploy from a branch」→ Branch 選 main → Save。</li>
+<li>等 1～2 分鐘，網址會是 <b>https://你的帳號.github.io/repository名稱/</b>。</li>
+<li>以後要更新：再上傳一次，同名檔案會被取代。</li>
+</ol>
+<h4>學校網站（IIS）</h4>
+<p>請學校網管把整個資料夾複製到網站目錄即可。</p>
+<p class="warn">提醒：這些免費網站都是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。</p>
+<div class="bb"><button type="button" class="pri" id="guideClose">知道了</button></div>
+</div></div>
+"""
+
 s = open(src, encoding='utf-8').read()
 
 def rep(old, new, count=1):
@@ -24,9 +53,13 @@ rep('設定會自動存在雲端，換電腦也看得到。',
 rep('還是不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。',
     '還是不滿意？可以把這套程式交給任何 AI（Claude、ChatGPT、Gemini…）請它在 sitegen.js 的 STYLES 裡加入新風格。')
 rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網頁名稱〉推上 GitHub」，Claude 會讀取這裡的設定直接推送；或把 zip 解壓縮後到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>',
-    '<p class="gh">放到 GitHub：把 zip 解壓縮後，到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>'
+    '<p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是<b>一個完整的網站資料夾</b>（index.html ＋ images 資料夾），把它<b>整個</b>上傳到網站空間就完成了；只傳 index.html 的話封面輪播會是空的。不想管資料夾，就按「下載單一檔案」，只要上傳那一個 index.html。各活動的相片和影片放在 Google 相簿或雲端硬碟、貼上連結即可，不用上傳。</p>'
+    '<p class="gh">放到 GitHub：到 repo 按「Add file → Upload files」上傳。放學校 IIS：把整個資料夾複製到網站目錄。</p>'
+    '<button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button>'
     '<p class="gh"><b>記得備份：</b>資料只存在這台電腦的這個瀏覽器裡。清除瀏覽器資料、換電腦或換瀏覽器都會看不到，做完請按上方「匯出設定檔」存一份。</p>'
+    '<p class="gh"><b>隱私提醒：</b>放到網路上的網頁是公開的，知道網址的人都看得到。有學生正面相片時，請依學校規定確認。</p>'
     '<p class="gh">想把整套程式放到自己的電腦或網站：<a href="video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>')
+rep('<div class="dlg" id="dlg" hidden>', GUIDE + '<div class="dlg" id="dlg" hidden>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="./lib/jszip.min.js"></script>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>', '<script src="./lib/Sortable.min.js"></script>')
 rep('<script src="./sitegen.js"></script>', '<script src="./sitegen.js"></script>\n<script src="./local-store.js"></script>')
@@ -43,6 +76,9 @@ for a, b in [
     s = s.replace(a, b)
 
 handlers = r'''
+$('#guideBtn').addEventListener('click', () => { $('#guideDlg').hidden = false; $('#guideClose').focus(); });
+$('#guideClose').addEventListener('click', () => { $('#guideDlg').hidden = true; });
+
 /* ---------- 匯出／匯入設定檔（獨立版） ---------- */
 $('#expBtn').addEventListener('click', async () => {
   if (!cur) return;
@@ -67,5 +103,6 @@ $('#impFile').addEventListener('change', async e => {
 rep('/* ---------- 啟動 ---------- */', handlers + '\n/* ---------- 啟動 ---------- */')
 rep("['#evSel', '#copyBtn', '#delBtn'].forEach(s => $(s).disabled = !cur);",
     "['#evSel', '#copyBtn', '#delBtn', '#expBtn'].forEach(s => $(s).disabled = !cur);")
+rep('.dlg h3{margin:0 0 8px;font-size:18px}', '.dlg>div.guide{max-width:640px;max-height:88vh;overflow:auto}.guide h4{margin:18px 0 6px;font-size:16px}.guide ol{margin:0;padding-left:22px;line-height:1.75;font-size:14px}.guide p{font-size:14px}.guide .warn{color:#b45309;margin-top:14px}\n.dlg h3{margin:0 0 8px;font-size:18px}')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)
