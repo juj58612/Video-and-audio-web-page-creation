@@ -444,23 +444,47 @@ var SiteGen = (function () {
 
   Object.keys(STYLES).forEach(function (k) { var S = STYLES[k]; if (!S.group) S.group = 'classic'; if (!S.sw && S.pal) S.sw = S.pal[0].sw; });
 
-  function pct(x) { return (Math.round(x * 1000) / 1000) + '%'; }
-  function carouselCSS(n, fx) {
-    var per = 5, fadeT = 0.9, T = n * per;
-    if (n <= 1) return '.sl{opacity:1}';
-    var a = pct(fadeT / T * 100), b = pct(per / T * 100), c = pct((per + fadeT) / T * 100);
-    var from = 'none', mid = 'none', to = 'none';
-    if (fx === 'zoom') { from = 'scale(1.12)'; mid = 'scale(1)'; to = 'scale(1)'; }
-    if (fx === 'slide') { from = 'translateX(8%)'; mid = 'translateX(0)'; to = 'translateX(-8%)'; }
-    if (fx === 'drift') { from = 'scale(1.06) translate(0,0)'; mid = 'scale(1.16) translate(-2%,-2%)'; to = 'scale(1.17) translate(-2%,-2%)'; }
-    var css = '.sl{opacity:0;animation:sl ' + T + 's linear infinite}@keyframes sl{0%{opacity:0;transform:' + from + '}' + a + '{opacity:1}' + b + '{opacity:1;transform:' + mid + '}' + c + '{opacity:0;transform:' + to + '}100%{opacity:0;transform:' + to + '}}';
-    for (var i = 0; i < n; i++) css += '.sl' + i + '{animation-delay:' + (i * per) + 's}';
-    if (fx === 'collage') css += '.tile:nth-child(2) .sl{animation-delay:calc(var(--d) - 1.6s)}.tile:nth-child(3) .sl{animation-delay:calc(var(--d) - 3.2s)}';
-    return css + '@media (prefers-reduced-motion:reduce){.sl{animation:none;opacity:0}.sl0{opacity:1}}';
+  var MOTION = {
+    none: null,
+    left: ['scale(1.16) translate(5%,0)', 'scale(1.16) translate(-5%,0)'],
+    right: ['scale(1.16) translate(-5%,0)', 'scale(1.16) translate(5%,0)'],
+    up: ['scale(1.16) translate(0,5%)', 'scale(1.16) translate(0,-5%)'],
+    down: ['scale(1.16) translate(0,-5%)', 'scale(1.16) translate(0,5%)'],
+    upleft: ['scale(1.18) translate(4%,4%)', 'scale(1.18) translate(-4%,-4%)'],
+    upright: ['scale(1.18) translate(-4%,4%)', 'scale(1.18) translate(4%,-4%)'],
+    downleft: ['scale(1.18) translate(4%,-4%)', 'scale(1.18) translate(-4%,4%)'],
+    downright: ['scale(1.18) translate(-4%,-4%)', 'scale(1.18) translate(4%,4%)'],
+    zoomin: ['scale(1)', 'scale(1.2)'],
+    zoomout: ['scale(1.2)', 'scale(1)']
+  };
+  var MOTION_NAMES = { auto: '跟隨整體效果', none: '不移動', left: '向左', right: '向右', up: '向上', down: '向下', upleft: '往左上', upright: '往右上', downleft: '往左下', downright: '往右下', zoomin: '推近（放大）', zoomout: '拉遠（縮小）' };
+  var FX_MOTION = { fade: 'none', zoom: 'zoomout', slide: 'left', drift: 'zoomin', collage: 'none' };
+  function motionOf(sl, fx) {
+    if (fx === 'collage') return null;
+    var m = sl && sl.motion && sl.motion !== 'auto' ? sl.motion : FX_MOTION[fx];
+    return MOTION[m] || null;
   }
-  function slidesHTML(srcs, fx, emptyColor) {
+  function pct(x) { return (Math.round(x * 1000) / 1000) + '%'; }
+  function carouselCSS(n, fx, set) {
+    var per = 5, fadeT = 0.9, T = n * per, i, m;
+    var rm = '@media (prefers-reduced-motion:reduce){.sl{animation:none!important;opacity:0}.sl0{opacity:1}}';
+    if (n <= 1) {
+      m = motionOf(set[0], fx);
+      return '.sl{opacity:1}' + (m ? '.sl0{animation:k0 9s ease-in-out infinite alternate}@keyframes k0{from{transform:' + m[0] + '}to{transform:' + m[1] + '}}' : '') + rm;
+    }
+    var a = pct(fadeT / T * 100), b = pct(per / T * 100), c = pct((per + fadeT) / T * 100);
+    var css = '.sl{opacity:0;animation-duration:' + T + 's;animation-timing-function:linear;animation-iteration-count:infinite}';
+    for (i = 0; i < n; i++) {
+      m = motionOf(set[i], fx) || ['none', 'none'];
+      css += '.sl' + i + '{animation-name:k' + i + ';animation-delay:' + (i * per) + 's}@keyframes k' + i + '{0%{opacity:0;transform:' + m[0] + '}' + a + '{opacity:1}' + b + '{opacity:1}' + c + '{opacity:0;transform:' + m[1] + '}100%{opacity:0;transform:' + m[1] + '}}';
+    }
+    if (fx === 'collage') css += '.tile:nth-child(2) .sl{animation-delay:calc(var(--d) - 1.6s)}.tile:nth-child(3) .sl{animation-delay:calc(var(--d) - 3.2s)}';
+    return css + rm;
+  }
+  function slidesHTML(srcs, fx, emptyColor, set) {
     if (!srcs.length) return '<div class="sl sl0" style="background:' + emptyColor + '"></div>';
-    function one(i, img) { return '<div class="sl sl' + i + '" style="--d:' + (i * 5) + 's;background-image:url(&quot;' + esc(srcs[img]) + '&quot;)"></div>'; }
+    function pos(k) { var s = set[k] || {}, x = s.fx == null ? 50 : +s.fx, y = s.fy == null ? 50 : +s.fy; return 'background-position:' + x + '% ' + y + '%;transform-origin:' + x + '% ' + y + '%;'; }
+    function one(i, img) { return '<div class="sl sl' + i + '" style="--d:' + (i * 5) + 's;' + pos(img) + 'background-image:url(&quot;' + esc(srcs[img]) + '&quot;)"></div>'; }
     var h = '', i;
     if (fx === 'collage') {
       for (var k = 0; k < 3; k++) { var s = ''; for (i = 0; i < srcs.length; i++) s += one(i, (i + k) % srcs.length); h += '<div class="tile">' + s + '</div>'; }
@@ -547,6 +571,7 @@ var SiteGen = (function () {
     var L = LAYOUTS[ev.layout] && ev.layout !== 'auto' ? ev.layout : S.layout;
     var fam = L === 'splitR' ? 'split' : L === 'stackR' ? 'stack' : L;
     var hk = HEIGHTS[ev.height] ? ev.height : 'normal';
+    var sset = (ev.slides || []).slice(0, srcs.length);
     var fx = FX[ev.fx] ? ev.fx : 'fade';
     var name = ev.name || '影音紀錄';
     var title = (ev.school ? ev.school + ' ' : '') + (ev.year ? ev.year + ' 學年度 ' : '') + name;
@@ -561,8 +586,8 @@ var SiteGen = (function () {
     var hv = HMAP[fam][hk];
     var head = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(title) + '</title>\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=' + S.font + '&display=swap" rel="stylesheet">\n' +
-      '<style>' + BASE + S.css + 'body{' + vars + '}.hero{height:' + hv + (hv === '100svh' ? ';min-height:520px' : '') + '}' + carouselCSS(srcs.length, fx) + '</style>\n</head>\n<body class="L-' + fam + (S.pb ? ' pb' : '') + (hk === 'full' ? ' full' : '') + '">\n';
-    var slides = slidesHTML(srcs, fx, S.empty);
+      '<style>' + BASE + S.css + 'body{' + vars + '}.hero{height:' + hv + (hv === '100svh' ? ';min-height:520px' : '') + '}' + carouselCSS(srcs.length, fx, sset) + '</style>\n</head>\n<body class="L-' + fam + (S.pb ? ' pb' : '') + (hk === 'full' ? ' full' : '') + '">\n';
+    var slides = slidesHTML(srcs, fx, S.empty, sset);
     var en = S.en && ev.tagEn ? '<div class="en">' + esc(ev.tagEn) + '</div>' : '';
     var B = badge ? '<div class="badge">' + esc(badge) + '</div>' : '';
     var down = hk === 'full' ? '<a class="down" href="#acts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>看活動影音</a>' : '';
@@ -583,6 +608,6 @@ var SiteGen = (function () {
     return head + pre + hero + main + staffHTML(ev) + '<footer>' + esc(title) + '</footer>\n</body>\n</html>\n';
   }
 
-  return { build: build, linkKind: linkKind, okUrl: okUrl, esc: esc, STYLES: STYLES, FX: FX, LAYOUTS: LAYOUTS, HEIGHTS: HEIGHTS, fmtDate: fmtDate };
+  return { build: build, linkKind: linkKind, okUrl: okUrl, esc: esc, STYLES: STYLES, FX: FX, MOTION: MOTION, MOTION_NAMES: MOTION_NAMES, LAYOUTS: LAYOUTS, HEIGHTS: HEIGHTS, fmtDate: fmtDate };
 })();
 if (typeof module !== 'undefined') module.exports = SiteGen;
