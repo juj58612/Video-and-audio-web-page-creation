@@ -55,9 +55,9 @@ rep('還是不滿意？在對話中把想要的感覺告訴 Claude（例如「�
 rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網頁名稱〉推上 GitHub」，Claude 會讀取這裡的設定直接推送；或把 zip 解壓縮後到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>',
     '<p class="gh"><b>給其他製作者：</b>下載的 zip 解壓縮後就是一個完整的網站資料，把它整個上傳到網站空間或傳給別人就完成了。</p>'
     '<button type="button" id="guideBtn" style="width:100%;margin:4px 0 10px">還沒有網站？申請免費網站（教學）</button>'
-    '<p class="gh">想把這套製作程式存到自己的電腦或網站：<a href="https://juj58612.github.io/Video-and-audio-web-page-creation/maker/video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>'
+    '<p class="gh">下載此影音製作程式在電腦上使用：<a href="https://juj58612.github.io/Video-and-audio-web-page-creation/maker/video-page-maker.zip" download>下載整套程式（zip）</a>，解壓縮後點兩下 index.html 就能用。</p>'
     '<div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px">'
-    '<li>相片先在 Google 相簿做好相簿，影片放在 Google 雲端硬碟，並做好共享設定（知道連結的任何人都可以查看）。</li>'
+    '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
     '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
     '<li>完成製作後下載，就能分享或放到免費網站。</li>'
     '<li>如果沒有網站可以上傳，按「下載單一檔案」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
