@@ -99,6 +99,35 @@ var SiteGen = (function () {
         'main h2{font-family:"Noto Serif TC",serif;font-size:38px;font-weight:900}.lead{color:#6b5a45}' +
         '.card{background:#FBF3E1;border:3px solid #2B2118;box-shadow:6px 6px 0 #B23A2B}.num{font-family:"Bebas Neue",sans-serif;color:#B23A2B}.nm{font-family:"Noto Serif TC",serif;font-weight:900}' +
         '.bt{border-radius:0}footer{background:#1F3A5F;color:#F2E3C6}' },
+    M: { name: 'M 新粗獷', layout: 'band', card: 'big', en: true, font: 'Unbounded:wght@700;900&family=Noto+Sans+TC:wght@400;700;900', empty: '#FFE27A', sw: ['#FFFBEA', '#FFD23F', '#111111', '#FF5C8A'],
+      v: { pc: '#FFD23F', pt: '#111', vc: '#7AE7FF', vt: '#111', hd: '#111', on: '#fff', ovc: 'rgba(0,0,0,.28)', sg: '#8a8a8a', bb: '#FFD23F' },
+      decor: '<div class="stk" aria-hidden="true">★</div>',
+      css: 'body{background:#FFFBEA;color:#111;font-family:"Noto Sans TC",sans-serif}.hero{background:#222;border-bottom:4px solid #111}' +
+        '.stk{position:absolute;right:6%;top:40px;width:120px;height:120px;border-radius:50%;background:#FF5C8A;border:4px solid #111;box-shadow:6px 6px 0 #111;display:flex;align-items:center;justify-content:center;font-size:56px;color:#111;transform:rotate(-12deg)}' +
+        '.en{font-family:Unbounded,sans-serif;font-weight:900;font-size:28px;letter-spacing:2px;background:#111;color:#FFD23F;align-self:flex-start;padding:4px 12px}h1{line-height:1.1;font-weight:900}' +
+        '.badge{background:#fff;color:#111;border:3px solid #111;font-weight:900;font-size:17px;padding:6px 14px;box-shadow:4px 4px 0 #111}.sub{font-size:20px;font-weight:700}' +
+        '.band{border:4px solid #111;box-shadow:10px 10px 0 #111}main h2{font-size:40px;font-weight:900}.lead{color:#444}' +
+        '.card{background:#fff;border:3px solid #111;box-shadow:8px 8px 0 #111;border-radius:14px}.card:nth-child(3n+2){background:#FFE3EC}.card:nth-child(3n){background:#E3F9FF}' +
+        '.num{font-family:Unbounded,sans-serif;font-weight:900;color:#111}.nm{font-weight:900}' +
+        '.bt{border:3px solid #111!important;border-radius:10px;box-shadow:4px 4px 0 #111;font-weight:900}.bt:not(.bx):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111}.bx{box-shadow:none;border-style:dashed!important}' +
+        'footer{background:#111;color:#FFD23F;font-weight:700}' },
+    N: { name: 'N 玻璃霧面', layout: 'over', card: 'g', pb: true, font: 'Noto+Sans+TC:wght@400;500;700;900', empty: '#312E81', sw: ['#0F172A', '#7C3AED', '#22D3EE'],
+      v: { pc: '#7C3AED', vc: '#0E7490', hd: '#fff', on: '#fff', ovc: 'rgba(15,23,42,.45)', sg: '#8792a8', bb: 'rgba(255,255,255,.1)' },
+      css: 'body{background:radial-gradient(40% 50% at 15% 20%,rgba(124,58,237,.35),transparent) fixed,radial-gradient(40% 50% at 85% 60%,rgba(34,211,238,.25),transparent) fixed,#0F172A;color:#E2E8F0;font-family:"Noto Sans TC",sans-serif}' +
+        '.hero{background:#1e1b4b}.badge{font-size:16px;font-weight:700;letter-spacing:1px;color:#C4B5FD}h1{line-height:1.12;font-weight:900}.sub{font-size:20px}.date{font-size:17px}' +
+        '.top .hero{border-radius:28px;border:1px solid rgba(255,255,255,.18)}' +
+        '.band,.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px}' +
+        'main h2{font-size:36px;font-weight:900}.lead{color:#94A3B8}.num{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}.nm{font-weight:700;color:#fff}' +
+        '.bt{border-radius:14px}.bx{color:#A5B4FC!important;border-color:#6366F1!important}footer{background:rgba(255,255,255,.05);color:#CBD5E1;border-top:1px solid rgba(255,255,255,.1)}' },
+    O: { name: 'O 便當格', layout: 'split', card: 'g', pb: true, font: 'Noto+Sans+TC:wght@400;500;700;900', empty: '#E7E1D6', sw: ['#F5F3EE', '#FDE68A', '#BFDBFE', '#FBCFE8'],
+      c: ['#FDE68A', '#BFDBFE', '#FBCFE8', '#BBF7D0', '#DDD6FE'],
+      v: { pc: '#1C1917', vc: '#C2410C', hd: '#1C1917', sub: '#57534E', on: '#fff', ovc: 'rgba(28,25,23,.35)', sg: '#a8a29e', bb: '#fff' },
+      css: 'body{background:#F5F3EE;color:#1C1917;font-family:"Noto Sans TC",sans-serif}.badge{font-size:15px;font-weight:700;background:#1C1917;color:#fff;padding:6px 14px;border-radius:999px}' +
+        'h1{line-height:1.12;font-weight:900;letter-spacing:-.5px}.sub{font-size:19px;line-height:1.7}.date{font-size:16px;font-weight:500}' +
+        '.hero{background:#E7E1D6}.top .hero{border-radius:28px}.band{border-radius:28px}main h2{font-size:34px;font-weight:900}.lead{color:#57534E}' +
+        '.card{background:var(--c);border-radius:28px}.num{background:#1C1917;color:#fff}.nm{font-weight:700}' +
+        '@media(min-width:760px){.grid .card:nth-child(6n+1){grid-column:span 2}.grid .card:nth-child(6n+1) .nm{font-size:26px}}' +
+        '.bt{border-radius:999px}footer{background:#1C1917;color:#fff}' },
     G: { name: 'G 日系運動祭', more: true, layout: 'over', card: 'big', font: 'Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700', empty: '#E8D9D0', sw: ['#FFFFFF', '#C8102E', '#1A1A1A'],
       v: { pc: '#C8102E', vc: '#1A1A1A', hd: '#1A1A1A', on: '#fff', ovc: 'rgba(0,0,0,.35)', sg: '#9a9a9a', bb: '#fff' },
       decor: '<div class="bunt" aria-hidden="true"></div><div class="bline"></div>',
@@ -150,7 +179,34 @@ var SiteGen = (function () {
         '.rb{position:absolute;left:0;right:0;bottom:0;height:14px;display:flex}.rb i{flex:1}' +
         '.badge{background:#fff;color:#B04A82;border:2px solid #F7A8C4;font-weight:700;font-size:18px;padding:6px 20px;border-radius:999px}' +
         'h1{line-height:1.15;font-weight:900}.sub{font-size:22px;font-weight:700}.band{border-radius:28px;box-shadow:0 10px 30px rgba(176,74,130,.16)}main h2{font-size:36px;font-weight:900}.lead{color:#7a6a8a}' +
-        '.card{background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(176,74,130,.12)}.num{color:#4A3B5C}.nm{font-weight:700}.bt{border-radius:999px}footer{background:#4A3B5C;color:#fff}' }
+        '.card{background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(176,74,130,.12)}.num{color:#4A3B5C}.nm{font-weight:700}.bt{border-radius:999px}footer{background:#4A3B5C;color:#fff}' },
+    P: { name: 'P Y2K 復刻', more: true, layout: 'over', card: 'g', en: true, font: 'Righteous&family=Noto+Sans+TC:wght@400;700;900', empty: '#E9D5FF', sw: ['#E0F2FE', '#F5D0FE', '#DB2777', '#4F46E5'],
+      v: { pc: '#DB2777', vc: '#4F46E5', hd: '#1E1B4B', on: '#fff', tsh: '0 0 18px rgba(219,39,119,.6),0 3px 0 #1E1B4B', ovc: 'rgba(30,27,75,.35)', sg: '#8b84b5', bb: '#fff' },
+      decor: '<div class="spk s1" aria-hidden="true">✦</div><div class="spk s2" aria-hidden="true">✧</div><div class="spk s3" aria-hidden="true">✦</div>',
+      css: 'body{background:linear-gradient(135deg,#E0F2FE,#F5D0FE 50%,#FEF9C3) fixed;color:#1E1B4B;font-family:"Noto Sans TC",sans-serif}.hero{background:#7c3aed}' +
+        '.spk{position:absolute;color:#fff;text-shadow:0 0 12px #F0ABFC;z-index:1}.s1{right:12%;top:60px;font-size:64px}.s2{right:26%;top:150px;font-size:36px}.s3{right:6%;top:220px;font-size:28px}' +
+        '.en{font-family:Righteous,sans-serif;font-size:38px;letter-spacing:4px;background:linear-gradient(90deg,#F472B6,#818CF8,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+        'h1{line-height:1.12;font-weight:900}.badge{background:linear-gradient(90deg,#fff,#E9D5FF,#fff);color:#1E1B4B;font-weight:900;font-size:17px;padding:6px 18px;border-radius:999px;border:2px solid #1E1B4B}.sub{font-size:20px;font-weight:700}' +
+        '.band{border-radius:28px;box-shadow:0 0 0 4px #fff,0 0 0 7px #1E1B4B}main h2{font-family:Righteous,"Noto Sans TC",sans-serif;font-size:38px}.lead{color:#4c4785}' +
+        '.card{background:#fff;border-radius:26px;box-shadow:0 0 0 4px #fff,0 0 0 6px #1E1B4B}.num{background:linear-gradient(135deg,#F472B6,#818CF8);color:#fff;font-family:Righteous,sans-serif}.nm{font-weight:900}' +
+        '.bt{border-radius:999px}footer{background:#1E1B4B;color:#F5D0FE}' },
+    Q: { name: 'Q 雜誌編輯', more: true, layout: 'stack', card: 'big', font: 'Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;700', empty: '#D6D3CC', sw: ['#FAFAF7', '#111111', '#C1121F'],
+      v: { pc: '#111', vc: '#C1121F', hd: '#111', sub: '#444', on: '#fff', ovc: 'rgba(0,0,0,.35)', sg: '#9a9a9a', bb: '#FAFAF7' },
+      css: 'body{background:#FAFAF7;color:#111;font-family:"Noto Sans TC",sans-serif}.hero{background:#ccc}' +
+        '.badge{font-size:14px;font-weight:700;letter-spacing:4px;color:#C1121F;border-top:2px solid #111;padding-top:10px}h1{font-family:"Noto Serif TC",serif;line-height:1.05;font-weight:900;letter-spacing:-1px}' +
+        '.sub{font-family:"Noto Serif TC",serif;font-size:22px;font-weight:500;font-style:italic}.date{font-size:14px;letter-spacing:2px}.band{border-top:6px solid #111}' +
+        'main h2{font-family:"Noto Serif TC",serif;font-size:40px;font-weight:900;border-bottom:2px solid #111;padding-bottom:10px}.lead{color:#555}' +
+        '.card{border-top:2px solid #111;padding:18px 4px 8px!important}.num{font-family:"Noto Serif TC",serif;font-style:italic;color:#C1121F;font-size:44px!important}.nm{font-family:"Noto Serif TC",serif;font-weight:900}' +
+        '.bt{border-radius:0}footer{background:#111;color:#FAFAF7;letter-spacing:2px}' },
+    R: { name: 'R 極光', more: true, layout: 'band', card: 'big', font: 'Noto+Sans+TC:wght@400;700;900', empty: '#1E2A4A', sw: ['#0B1020', '#34D399', '#818CF8'],
+      v: { pc: '#34D399', pt: '#0B1020', vc: '#818CF8', vt: '#0B1020', hd: '#fff', on: '#fff', ovc: 'rgba(11,16,32,.45)', sg: '#6b7699', bb: '#121933' },
+      decor: '<div class="aur" aria-hidden="true"></div>',
+      css: 'body{background:#0B1020;color:#E5E9F5;font-family:"Noto Sans TC",sans-serif}.hero{background:#121933}' +
+        '.aur{position:absolute;inset:0;background:radial-gradient(60% 80% at 20% 0%,rgba(52,211,153,.5),transparent 70%),radial-gradient(50% 70% at 85% 10%,rgba(129,140,248,.55),transparent 70%);mix-blend-mode:screen}' +
+        '.badge{background:rgba(52,211,153,.15);color:#6EE7B7;border:1px solid rgba(52,211,153,.5);font-weight:700;font-size:16px;padding:6px 16px;border-radius:999px}h1{line-height:1.1;font-weight:900}.sub{font-size:20px}' +
+        '.band{border:1px solid #24305A;border-radius:22px;box-shadow:0 20px 60px rgba(52,211,153,.15)}main h2{font-size:38px;font-weight:900}.lead{color:#98A2C3}' +
+        '.card{background:#121933;border:1px solid #24305A;border-radius:18px}.num{background:linear-gradient(90deg,#34D399,#818CF8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}.nm{font-weight:900}' +
+        '.bt{border-radius:12px}.bx{color:#7c87ad!important;border-color:#3a4775!important}footer{background:#121933;color:#C7CEE6}' }
   };
 
   function pct(x) { return (Math.round(x * 1000) / 1000) + '%'; }
