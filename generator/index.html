@@ -196,7 +196,10 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
           <button type="button" data-m="left" aria-label="向左">←</button><button type="button" data-m="none" aria-label="不移動">●</button><button type="button" data-m="right" aria-label="向右">→</button>
           <button type="button" data-m="downleft" aria-label="往左下">↙</button><button type="button" data-m="down" aria-label="向下">↓</button><button type="button" data-m="downright" aria-label="往右下">↘</button>
         </div>
+        <div class="small" style="margin-top:8px">移到相片的邊（不放大，停在最邊並停留，不會切頭）</div>
+        <div class="zrow"><button type="button" data-m="edgeup">⤒ 移到最上</button><button type="button" data-m="edgedown">⤓ 移到最下</button><button type="button" data-m="edgeleft">⇤ 移到最左</button><button type="button" data-m="edgeright">⇥ 移到最右</button></div>
         <div class="zrow"><button type="button" data-m="zoomin">推近（放大）</button><button type="button" data-m="zoomout">拉遠（縮小）</button><button type="button" data-m="auto">跟隨整體效果</button></div>
+        <label class="chk" style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="spFit" style="width:auto;min-height:0"> 完整顯示整張相片（不裁切，空的地方用模糊相片補滿）</label>
         <div class="small" id="spNow"></div>
         <div class="zrow"><button type="button" id="spCenter">中心點回到正中</button><button type="button" id="spAll">把這張的設定套用到全部</button></div>
       </div>
@@ -456,7 +459,7 @@ function drawUnits() {
 function drawThumbs() {
   const s = cur.slides;
   $('#thumbs').innerHTML = s.map((x, i) =>
-    '<div class="th' + (i === selSlide ? ' sel' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-label="設定第 ' + (i + 1) + ' 張的動態"><img src="' + E(x.url) + '" alt="輪播相片 ' + (i + 1) + '"><span class="no">' + (i + 1) + '</span>' + (x.motion && x.motion !== 'auto' ? '<span class="mv">' + E(SiteGen.MOTION_NAMES[x.motion] || '') + '</span>' : '') + '<button type="button" class="x" data-del aria-label="移除第 ' + (i + 1) + ' 張">✕</button></div>').join('');
+    '<div class="th' + (i === selSlide ? ' sel' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-label="設定第 ' + (i + 1) + ' 張的動態"><img src="' + E(x.url) + '" alt="輪播相片 ' + (i + 1) + '"><span class="no">' + (i + 1) + '</span>' + ((x.motion && x.motion !== 'auto') || x.fit ? '<span class="mv">' + E([x.motion && x.motion !== 'auto' ? SiteGen.MOTION_NAMES[x.motion] : '', x.fit ? '不裁切' : ''].filter(Boolean).join('・')) + '</span>' : '') + '<button type="button" class="x" data-del aria-label="移除第 ' + (i + 1) + ' 張">✕</button></div>').join('');
   drawPanel();
   $('#drop').style.display = s.length >= MAX_SLIDES ? 'none' : '';
   $('#dropCount').textContent = '目前 ' + s.length + ' 張，最多 ' + MAX_SLIDES + ' 張';
@@ -561,11 +564,15 @@ function drawPanel() {
   const im = $('#spimg'); im.style.backgroundImage = 'url("' + x.url.replace(/"/g, '%22') + '")'; im.style.backgroundPosition = fx + '% ' + fy + '%'; im.style.transformOrigin = fx + '% ' + fy + '%';
   $('#cross').style.left = fx + '%'; $('#cross').style.top = fy + '%';
   const eff = m === 'auto' ? ({ fade: 'none', zoom: 'zoomout', slide: 'left', drift: 'zoomin', collage: 'none' })[cur.fx] : m;
-  const mv = SiteGen.MOTION[eff];
-  spStyle.textContent = mv ? '@keyframes spk{from{transform:' + mv[0] + '}to{transform:' + mv[1] + '}}' : '';
-  im.style.animation = mv ? 'spk 3.5s ease-in-out infinite alternate' : 'none';
+  const kf = SiteGen.motionKF(x, cur.fx);
+  spStyle.textContent = kf ? '@keyframes spk{from{' + kf.a + '}to{' + kf.b + '}}' : '';
+  im.style.animation = kf ? 'spk 3.5s ease-in-out infinite alternate' : 'none';
+  im.style.backgroundSize = x.fit ? 'contain' : 'cover'; im.style.backgroundRepeat = 'no-repeat';
+  $('#spv').style.background = x.fit ? '#333' : '';
+  $('#cross').hidden = !!x.fit;
+  $('#spFit').checked = !!x.fit;
   document.querySelectorAll('#spanel [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
-  $('#spNow').textContent = '目前：' + SiteGen.MOTION_NAMES[m] + (m === 'auto' ? '（' + SiteGen.MOTION_NAMES[eff] + '）' : '') + '　中心點：左右 ' + Math.round(fx) + '%、上下 ' + Math.round(fy) + '%';
+  $('#spNow').textContent = '目前：' + SiteGen.MOTION_NAMES[m] + (m === 'auto' ? '（' + SiteGen.MOTION_NAMES[eff] + '）' : '') + (x.fit ? '　完整顯示（不裁切）' + (/^edge/.test(eff) ? '：整張都看得到，「移到邊」不會移動' : '') : '　中心點：左右 ' + Math.round(fx) + '%、上下 ' + Math.round(fy) + '%');
 }
 $('#spanel').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b || selSlide < 0) return;
@@ -581,6 +588,7 @@ $('#spv').addEventListener('keydown', e => {
   if (selSlide < 0) return; const s = cur.slides[selSlide], d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!d) return;
   e.preventDefault(); s.fx = Math.max(0, Math.min(100, (s.fx == null ? 50 : s.fx) + d[0])); s.fy = Math.max(0, Math.min(100, (s.fy == null ? 50 : s.fy) + d[1])); drawPanel(); changed();
 });
+$('#spFit').addEventListener('change', e => { if (selSlide < 0) return; cur.slides[selSlide].fit = e.target.checked; drawPanel(); drawThumbs(); changed(); });
 $('#spCenter').addEventListener('click', () => { if (selSlide < 0) return; Object.assign(cur.slides[selSlide], { fx: 50, fy: 50 }); drawPanel(); changed(); });
 $('#spAll').addEventListener('click', () => { if (selSlide < 0) return; const m = cur.slides[selSlide].motion || 'auto'; cur.slides.forEach(s => { s.motion = m; }); drawThumbs(); changed(); $('#upMsg').textContent = '已把「' + SiteGen.MOTION_NAMES[m] + '」套用到全部相片（中心點各自保留）。'; });
 $('#spClose').addEventListener('click', () => { selSlide = -1; drawThumbs(); });
