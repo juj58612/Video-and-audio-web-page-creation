@@ -56,6 +56,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .row{display:flex;flex-wrap:wrap;gap:14px}.row>label{flex:1 1 220px}
 .empty{max-width:640px;margin:60px auto;text-align:center}.empty h1{font-size:32px;line-height:1.2;margin:0 0 12px}
 .tg{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer}
+.fprev{margin-top:14px;padding:14px 18px;border:1px dashed var(--fl);border-radius:10px;font-size:30px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.lnote{margin-top:8px;font-size:13px;color:var(--warn)}
 </style>
 <div id="loadView" class="empty"><p class="hint" style="font-size:16px">讀取設定中…</p></div>
 <div id="emptyView" class="empty" hidden>
@@ -76,7 +78,10 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
     <label>學年度<input data-k="year" inputmode="numeric" maxlength="4"></label>
     <label>活動日期<input data-k="date" type="date"></label>
     <label>英文小標（部分風格會顯示，例如漫畫、電玩、電影；可空白）<input data-k="tagEn" maxlength="24"></label>
+    <label>標題中文字體<select data-k="fontZh" id="fontZh"></select></label>
+    <label>標題英文／數字字體<select data-k="fontEn" id="fontEn"></select></label>
   </div>
+  <div class="fprev" id="fprev" aria-live="polite">2026 運動會影音紀錄 Sports Day</div>
 </section>
 
 <style>
@@ -145,6 +150,7 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
   </div>
   <div class="sub2">版面配置（標題與輪播的位置）</div>
   <div class="opts" role="radiogroup" aria-label="版面配置" id="layoutOpts"></div>
+  <div class="lnote" id="lnote" hidden>這個風格有專屬的整頁版型，版面配置不會套用。</div>
 </section>
 
 <style>
@@ -316,6 +322,16 @@ function styleOpt(k) {
   return '<label class="opt"><input type="radio" name="style" value="' + k + '"><span class="sw3" aria-hidden="true">' + S.sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>' + E(S.name) + '</label>';
 }
 const keys = Object.keys(SiteGen.STYLES);
+$('#fontZh').innerHTML = Object.keys(SiteGen.FONTS_ZH).map(k => '<option value="' + E(k) + '">' + E(SiteGen.FONTS_ZH[k]) + '</option>').join('');
+$('#fontEn').innerHTML = Object.keys(SiteGen.FONTS_EN).map(k => '<option value="' + E(k) + '">' + E(SiteGen.FONTS_EN[k]) + '</option>').join('');
+const loadedF = new Set();
+function fontPrev() {
+  if (!cur) return;
+  const zh = cur.fontZh || '', en = cur.fontEn || '';
+  [zh, en].filter(Boolean).forEach(f => { if (loadedF.has(f)) return; loadedF.add(f); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + '&display=swap'; document.head.appendChild(l); });
+  $('#fprev').style.fontFamily = [en, zh].filter(Boolean).map(f => '"' + f + '"').concat(['"Noto Sans TC"', 'sans-serif']).join(',');
+  $('#fprev').textContent = (cur.year ? cur.year + ' ' : '') + (cur.name || '影音紀錄') + (cur.tagEn ? ' ' + cur.tagEn : '');
+}
 const byGroup = g => keys.filter(k => SiteGen.STYLES[k].group === g).map(styleOpt).join('');
 $('#styleBase').innerHTML = byGroup('base');
 $('#styleMore').innerHTML = byGroup('more');
@@ -359,7 +375,7 @@ function showAll() {
   const g = SiteGen.STYLES[cur.style].group;
   if (g === 'more') showMore(true);
   if (g === 'classic') showClassic(true);
-  drawPal();
+  drawPal(); fontPrev(); $('#lnote').hidden = !SiteGen.STYLES[cur.style].page;
   $('#showStaff').checked = cur.showStaff !== false; $('#staffBody').classList.toggle('off', cur.showStaff === false);
   drawActs(); drawUnits(); drawStaff(); drawThumbs(); preview(true);
 }
@@ -453,8 +469,8 @@ $('#pvPhone').addEventListener('click', () => setMode('phone'));
 function changed(sel) { persist(); preview(); if (sel) { const o = $('#evSel').selectedOptions[0]; if (o) o.textContent = label(cur); } }
 
 /* ---------- 事件 ---------- */
-document.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { cur[i.dataset.k] = i.value.trim() ? i.value : ''; changed(['name', 'year'].includes(i.dataset.k)); }));
-['style', 'layout', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; if (n === 'style') { cur.palette = 0; drawPal(); } if (n === 'fx') drawPanel(); changed(); } })));
+document.querySelectorAll('[data-k]').forEach(i => i.addEventListener(i.tagName === 'SELECT' ? 'change' : 'input', () => { cur[i.dataset.k] = i.value.trim() ? i.value : ''; changed(['name', 'year'].includes(i.dataset.k)); fontPrev(); }));
+['style', 'layout', 'fx', 'height'].forEach(n => document.querySelectorAll('input[name=' + n + ']').forEach(i => i.addEventListener('change', () => { if (i.checked) { cur[n] = i.value; if (n === 'style') { cur.palette = 0; drawPal(); $('#lnote').hidden = !SiteGen.STYLES[cur.style].page; } if (n === 'fx') drawPanel(); changed(); } })));
 
 $('#acts').addEventListener('input', e => {
   const row = e.target.closest('.ar'); if (!row) return;
