@@ -237,7 +237,10 @@ var SiteGen = (function () {
     '.bp{background:var(--pc);color:var(--pt,#fff)}.bv{background:var(--vc);color:var(--vt,#fff)}' +
     '.bx{background:transparent;border-style:dashed;font-size:14px;cursor:default;opacity:.6}.bpx{color:var(--pc);border-color:var(--pc)}.bvx{color:var(--vc);border-color:var(--vc)}' +
     '.staff{padding:30px 0 40px;text-align:center;font-size:13px;line-height:2;color:var(--sg)}.staff p{margin:0}.staff span{display:inline-block;margin:0 12px}.units{margin-bottom:4px!important}' +
-    'footer{text-align:center;padding:22px;font-size:14px}.none{font-size:18px}' +
+    'footer{text-align:center;padding:22px;font-size:14px}.none{font-size:18px}html{scroll-behavior:smooth}' +
+    '.down{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:700;text-decoration:none;animation:bob 1.8s ease-in-out infinite}' +
+    '.down:hover{background:rgba(0,0,0,.65)}@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}' +
+    '.L-over.full .tx{padding-bottom:110px}@media (prefers-reduced-motion:reduce){.down{animation:none}html{scroll-behavior:auto}}' +
     '@media(max-width:600px){.L-over .hero,.L-band .hero{min-height:440px}.top>.hero{min-height:280px}.band{padding:22px}}';
 
   var HMAP = {
@@ -264,11 +267,12 @@ var SiteGen = (function () {
     var hv = HMAP[fam][hk];
     var head = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(title) + '</title>\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=' + S.font + '&display=swap" rel="stylesheet">\n' +
-      '<style>' + BASE + S.css + 'body{' + vars + '}.hero{height:' + hv + (hv === '100svh' ? ';min-height:520px' : '') + '}' + carouselCSS(srcs.length, fx) + '</style>\n</head>\n<body class="L-' + fam + (S.pb ? ' pb' : '') + '">\n';
+      '<style>' + BASE + S.css + 'body{' + vars + '}.hero{height:' + hv + (hv === '100svh' ? ';min-height:520px' : '') + '}' + carouselCSS(srcs.length, fx) + '</style>\n</head>\n<body class="L-' + fam + (S.pb ? ' pb' : '') + (hk === 'full' ? ' full' : '') + '">\n';
     var slides = slidesHTML(srcs, fx, S.empty);
     var en = S.en && ev.tagEn ? '<div class="en">' + esc(ev.tagEn) + '</div>' : '';
     var B = badge ? '<div class="badge">' + esc(badge) + '</div>' : '';
-    var heroBox = function (withOv) { return '<header class="hero">' + slides + (withOv ? '<div class="ov"></div>' : '') + (S.decor || ''); };
+    var down = hk === 'full' ? '<a class="down" href="#acts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>看活動影音</a>' : '';
+    var heroBox = function (withOv) { return '<header class="hero">' + slides + (withOv ? '<div class="ov"></div>' : '') + (S.decor || '') + down; };
     var hero;
     if (fam === 'over') {
       var sub = [date, ev.subtitle].filter(Boolean).join('　｜　');
@@ -280,7 +284,7 @@ var SiteGen = (function () {
       else if (L === 'stack') hero = '<div class="wrap tx out st">' + txt + '</div>' + heroBox(false) + '</header>';
       else hero = heroBox(false) + '</header><div class="wrap tx out stR">' + txt + '</div>';
     }
-    var main = '<main><div class="wrap"><h2>活動影音</h2><p class="lead">點選各項活動，觀看相片與影片</p><div class="grid">' + cardsHTML(ev, S) + '</div></div></main>';
+    var main = '<main id="acts"><div class="wrap"><h2>活動影音</h2><p class="lead">點選各項活動，觀看相片與影片</p><div class="grid">' + cardsHTML(ev, S) + '</div></div></main>';
     return head + hero + main + staffHTML(ev) + '<footer>' + esc(title) + '</footer>\n</body>\n</html>\n';
   }
 
