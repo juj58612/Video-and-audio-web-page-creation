@@ -55,7 +55,7 @@ def rep(old, new, count=1):
     s = s.replace(old, new, count)
 
 rep('<title>興南國小影音網頁產生器</title>', '<title>興南國小影音網頁產生器（獨立版）</title>\n<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e5fd0"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">')
-rep('</svg></b>興南國小影音網頁產生器</div>', '</svg></b>興南國小影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>')
+rep('</svg></b>興南國小影音網頁產生器</div>', '</svg></b>興南國小影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版<span style="font-size:8pt;color:#b0b0b0;margin-left:6px;font-weight:400">juj製作</span></small></div>')
 rep('  <button id="delBtn" type="button">刪除</button>',
     '  <button id="delBtn" type="button">刪除</button>\n'
     '  <button id="expBtn" type="button" title="把目前這份設定（含輪播相片）存成一個檔案，可以備份、換電腦或傳給別人">匯出設定檔</button>\n'
