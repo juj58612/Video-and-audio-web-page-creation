@@ -69,6 +69,14 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .ed{flex:999 1 560px;display:flex;flex-direction:column;gap:20px}
 .pv{flex:1 1 440px;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px}
 @media(max-width:1000px){.pv{position:static}}
+/* 電腦版：左右兩欄各自捲動，永遠看得到兩邊 */
+@media(min-width:1001px){
+  #mainView.lay{height:calc(100dvh - var(--hdrH,72px));flex-wrap:nowrap;overflow:hidden;padding-top:0;padding-bottom:0}
+  #mainView .ed{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px 8px 48px;box-sizing:border-box;scrollbar-gutter:stable}
+  #mainView .pv{position:static;top:auto;height:calc(100% - 40px);margin:20px 0;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+  #mainView .pv>*{flex-shrink:0}
+  #mainView .frame{height:max(320px,min(560px,calc(100dvh - var(--hdrH,72px) - 290px)))}
+}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
 .box h2{margin:0 0 4px;font-size:18px}.hint{margin:0 0 16px;font-size:14px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:14px}.row>label{flex:1 1 220px}
@@ -747,6 +755,9 @@ $('#hdrMore').addEventListener('click', () => {
   const on = $('.top').classList.toggle('showMore');
   $('#hdrMore').setAttribute('aria-expanded', on); $('#hdrMore').textContent = on ? '收起 ▴' : '更多功能 ▾';
 });
+
+{ const setH = () => document.documentElement.style.setProperty('--hdrH', $('.top').offsetHeight + 'px');
+  setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe($('.top')); window.addEventListener('resize', setH); }
 
 /* ---------- 啟動 ---------- */
 setStatus('連線雲端中…');
