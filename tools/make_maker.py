@@ -5,6 +5,19 @@ import sys
 
 src, out = sys.argv[1], sys.argv[2]
 
+TIP = """<div class="dlg" id="tipDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="tipT" class="guide">
+<h3 id="tipT">今日提示：建議製作流程</h3>
+<ol>
+<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>
+<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>
+<li>完成製作後下載，就能分享或放到免費網站。</li>
+<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>
+</ol>
+<p class="small" style="margin-top:14px">這個提示每天第一次打開時會出現一次。</p>
+<div class="bb"><button type="button" class="pri" id="tipClose">知道了，關閉</button></div>
+</div></div>
+"""
+
 GUIDE = """<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
 <h3 id="gT">申請免費網站，放上你的影音網頁</h3>
 <p>先在右邊按「下載單一檔案（推薦）」，或按「完成製作後下載網頁檔（zip）」並解壓縮。各活動的相片和影片放在 Google，不用上傳。</p>
@@ -66,7 +79,7 @@ rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網�
     '<li>完成製作後下載，就能分享或放到免費網站。</li>'
     '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
     '</ol></div>')
-rep('<div class="dlg" id="dlg" hidden>', GUIDE + '<div class="dlg" id="dlg" hidden>')
+rep('<div class="dlg" id="dlg" hidden>', GUIDE + TIP + '<div class="dlg" id="dlg" hidden>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="./lib/jszip.min.js"></script>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>', '<script src="./lib/Sortable.min.js"></script>')
 rep('<script src="./sitegen.js"></script>', '<script src="./sitegen.js"></script>\n<script src="./local-store.js"></script>')
@@ -83,6 +96,12 @@ for a, b in [
     s = s.replace(a, b)
 
 handlers = r'''
+/* ---------- 每天第一次打開：顯示建議製作流程 ---------- */
+{ const d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  let seen = ''; try { seen = localStorage.getItem('vgen-tip-day') || ''; } catch (e) {}
+  if (seen !== today) { $('#tipDlg').hidden = false; setTimeout(() => $('#tipClose').focus(), 50); }
+  $('#tipClose').addEventListener('click', () => { $('#tipDlg').hidden = true; try { localStorage.setItem('vgen-tip-day', today); } catch (e) {} });
+}
 $('#guideBtn').addEventListener('click', () => { $('#guideDlg').hidden = false; $('#guideClose').focus(); });
 $('#guideClose').addEventListener('click', () => { $('#guideDlg').hidden = true; });
 
