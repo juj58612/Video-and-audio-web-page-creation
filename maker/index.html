@@ -34,6 +34,16 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:19px;font-weight:700}
 .logo b{width:36px;height:36px;border-radius:10px;background:var(--ac);display:grid;place-items:center}
 .pick{display:flex;align-items:center;gap:8px}.pick select{width:auto;max-width:260px}
+.morebtn{display:none}.moreWrap{display:contents}
+@media(max-width:700px){
+  .top .in{padding:10px 14px}
+  .pick{flex:1 1 100%}.pick select{flex:1;max-width:none}
+  #newBtn{flex:1 1 auto;background:linear-gradient(135deg,#ff7a18,#ff3d71);color:#fff;border:0;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(255,61,113,.35)}
+  .morebtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .moreWrap{display:none;flex:1 1 100%;flex-wrap:wrap;gap:8px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+  .top.showMore .moreWrap{display:flex}
+  .moreWrap button{flex:1 1 40%}
+}
 #status{font-size:13px;color:var(--mute);min-width:6em}
 #pubInfo{flex-basis:100%;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px}
 #pubInfo b{font-weight:600;color:var(--ink)}
@@ -42,14 +52,17 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 </style>
 <header class="top"><div class="in">
   <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>
-  <div class="pick"><label for="evSel" style="flex-direction:row;align-items:center">活動網頁</label><select id="evSel"></select></div>
+  <div class="pick"><label for="evSel" style="flex-direction:row;align-items:center">製作中的網頁</label><select id="evSel"></select></div>
   <button id="newBtn" type="button">＋ 新增</button>
+  <button id="hdrMore" class="morebtn" type="button" aria-expanded="false" aria-controls="hdrMoreWrap">更多功能 ▾</button>
+  <div class="moreWrap" id="hdrMoreWrap">
   <button id="copyBtn" type="button" title="複製目前設定成新的一份，清空日期、連結與輪播相片">複製成新的一年</button>
   <button id="delBtn" type="button">刪除</button>
   <button id="expBtn" type="button" title="把目前這份設定（含輪播相片）存成一個檔案，可以備份、換電腦或傳給別人">匯出設定檔</button>
   <button id="impBtn" type="button" title="打開別人給你或之前匯出的設定檔">匯入設定檔</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
   <button id="instBtn" type="button" hidden>安裝成桌面程式</button>
+  </div>
   <span id="status" aria-live="polite"></span>
   <div id="pubInfo" hidden><span>最後修改：<b id="tMod">—</b></span><span>最後發布：<b id="tPub">尚未發布</b></span><span id="pubState"></span></div>
 </div></header>
@@ -70,7 +83,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 <div id="loadView" class="empty"><p class="hint" style="font-size:16px">讀取設定中…</p></div>
 <div id="emptyView" class="empty" hidden>
   <h1>建立第一個活動影音網頁</h1>
-  <p class="hint" style="font-size:16px">建立時可以選範本（運動會、校慶、畢業典禮或空白），會先放好常見的活動項目和工作人員職稱，你再改成實際內容。設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。</p>
+  <div class="hint" style="font-size:16px;text-align:left;max-width:640px;margin:0 auto 18px;line-height:1.8"><ol style="padding-left:22px;margin:0"><li>建立時可以選範本（運動會、校慶、畢業典禮或空白），你再改成實際按鈕內容。設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。</li><li>此產生器的作用是：將相片簿與影片放在例如 Google 相簿，並設定好可分享瀏覽及取得網址權限後，到此系統上各按鈕去貼上連結網址，如此就快速做好一個影音網頁，且首頁自動輪播相片。</li><li>完成製作後，輸出時選擇「下載單一檔案」，就能只以一個檔案（index.html，通常不超過 7 MB）的方式傳給別人，方便又小。</li></ol></div>
   <button class="pri" id="firstBtn" type="button">建立影音網頁</button>
 </div>
 
@@ -759,6 +772,11 @@ $('#dl1Btn').addEventListener('click', async () => {
     msg.innerHTML = '已產生「index.html」（約 ' + (html.length / 1048576).toFixed(1) + ' MB，輪播相片已包在裡面）。<br><b>上傳時：</b>只要上傳這一個檔案，檔名保持 index.html。';
     markPub('下載單一檔案');
   } catch (e) { msg.textContent = (e && e.message) ? '沒有完成：' + e.message : '沒有完成下載。'; }
+});
+
+$('#hdrMore').addEventListener('click', () => {
+  const on = $('.top').classList.toggle('showMore');
+  $('#hdrMore').setAttribute('aria-expanded', on); $('#hdrMore').textContent = on ? '收起 ▴' : '更多功能 ▾';
 });
 
 

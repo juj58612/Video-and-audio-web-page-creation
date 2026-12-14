@@ -48,8 +48,12 @@ rep('  <button id="delBtn" type="button">刪除</button>',
     '  <button id="expBtn" type="button" title="把目前這份設定（含輪播相片）存成一個檔案，可以備份、換電腦或傳給別人">匯出設定檔</button>\n'
     '  <button id="impBtn" type="button" title="打開別人給你或之前匯出的設定檔">匯入設定檔</button>\n'
     '  <input type="file" id="impFile" accept=".json,application/json" hidden>')
-rep('設定會自動存在雲端，換電腦也看得到。',
-    '設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。')
+rep('<p class="hint" style="font-size:16px">建立時可以選範本（運動會、校慶、畢業典禮或空白），會先放好常見的活動項目和工作人員職稱，你再改成實際內容。設定會自動存在雲端，換電腦也看得到。</p>',
+    '<div class="hint" style="font-size:16px;text-align:left;max-width:640px;margin:0 auto 18px;line-height:1.8"><ol style="padding-left:22px;margin:0">'
+    '<li>建立時可以選範本（運動會、校慶、畢業典禮或空白），你再改成實際按鈕內容。設定會自動存在這台電腦的瀏覽器裡。要換電腦或給別人時，用上方的「匯出設定檔」。也可以先按「匯入設定檔」打開別人給你的檔案。</li>'
+    '<li>此產生器的作用是：將相片簿與影片放在例如 Google 相簿，並設定好可分享瀏覽及取得網址權限後，到此系統上各按鈕去貼上連結網址，如此就快速做好一個影音網頁，且首頁自動輪播相片。</li>'
+    '<li>完成製作後，輸出時選擇「下載單一檔案」，就能只以一個檔案（index.html，通常不超過 7 MB）的方式傳給別人，方便又小。</li>'
+    '</ol></div>')
 rep('還是不滿意？在對話中把想要的感覺告訴 Claude（例如「今年主題是海洋」），設計定稿後會加進這裡。',
     '還是不滿意？可以把這套程式交給任何 AI（Claude、ChatGPT、Gemini…）請它在 sitegen.js 的 STYLES 裡加入新風格。')
 rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網頁名稱〉推上 GitHub」，Claude 會讀取這裡的設定直接推送；或把 zip 解壓縮後到 repo 按「Add file → Upload files」上傳。放學校 IIS：解壓縮後把整個資料夾複製到網站目錄。</p>',
