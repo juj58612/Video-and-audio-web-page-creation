@@ -12,6 +12,7 @@ TIP = """<div class="dlg" id="tipDlg" hidden><div role="dialog" aria-modal="true
 <li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>
 <li>完成製作後下載，就能分享或放到免費網站。</li>
 <li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>
+<li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li>
 </ol>
 <p class="small" style="margin-top:14px">這個提示每天第一次打開時會出現一次。</p>
 <div class="bb"><button type="button" class="pri" id="tipClose">知道了，關閉</button></div>
@@ -78,6 +79,7 @@ rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網�
     '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
     '<li>完成製作後下載，就能分享或放到免費網站。</li>'
     '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
+    '<li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li>'
     '</ol></div>')
 rep('<div class="dlg" id="dlg" hidden>', GUIDE + TIP + '<div class="dlg" id="dlg" hidden>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="./lib/jszip.min.js"></script>')
@@ -150,6 +152,6 @@ rep('<!--START_EXTRA-->', '<details class="stTip" id="stTip" style="margin-top:1
   '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
   '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
   '<li>完成製作後下載，就能分享或放到免費網站。</li>'
-  '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li></ol></details>')
+  '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li><li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li></ol></details>')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)
