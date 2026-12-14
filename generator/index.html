@@ -47,6 +47,15 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 #status{font-size:13px;color:var(--mute);min-width:6em}
 #pubInfo{flex-basis:100%;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 18px}
 #pubInfo b{font-weight:600;color:var(--ink)}
+#pubInfo .editing{background:#fff4d6;border:1px solid #f3c34a;color:#7a4b00;border-radius:999px;padding:1px 12px;font-weight:600}
+#pubInfo .editing b{color:#7a4b00}
+.stDlg>div{max-width:560px;max-height:90vh;overflow:auto}
+.stNew{width:100%;min-height:60px;font-size:18px;font-weight:700;background:linear-gradient(135deg,#ff7a18,#ff3d71);color:#fff;border:0;border-radius:12px;box-shadow:0 4px 14px rgba(255,61,113,.3)}
+.stRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.stRow button{flex:1 1 220px}
+.stList{display:flex;flex-direction:column;gap:6px;margin:6px 0 0}
+.stList button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:500}
+.stList small{color:var(--mute);font-weight:400;white-space:nowrap}
+.stH{font-size:13px;color:var(--mute);margin:16px 0 0}
 #pubInfo .warn{color:#b45309;font-weight:600}
 #pubInfo .ok{color:#15803d;font-weight:600}
 </style>
@@ -61,7 +70,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
   <button id="instBtn" type="button">安裝成桌面程式</button>
   </div>
   <span id="status" aria-live="polite"></span>
-  <div id="pubInfo" hidden><span>最後修改：<b id="tMod">—</b></span><span>最後發布：<b id="tPub">尚未發布</b></span><span id="pubState"></span></div>
+  <div id="pubInfo" hidden><span class="editing">✏️ 正在編輯：<b id="edName"></b></span><span>最後修改：<b id="tMod">—</b></span><span>最後發布：<b id="tPub">尚未發布</b></span><span id="pubState"></span></div>
 </div></header>
 
 <style>
@@ -269,6 +278,15 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
 .dlg h3{margin:0 0 8px;font-size:18px}.dlg p{margin:0 0 18px;color:var(--mute)}.dlg .bb{display:flex;gap:10px;justify-content:flex-end}
 button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
 </style>
+<div class="dlg stDlg" id="startDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="stT">
+<h3 id="stT">你要做什麼？</h3>
+<p>先選好，避免把舊的作品改掉。</p>
+<button type="button" class="stNew" id="stNew">＋ 建立新的影音網頁</button>
+<div class="stRow"><button type="button" id="stCopy"></button><button type="button" id="stLast"></button></div>
+<div class="stH">或繼續製作舊的：</div>
+<div class="stList" id="stList"></div>
+<!--START_EXTRA-->
+</div></div>
 <div class="dlg" id="tplDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="tplT"><h3 id="tplT">建立影音網頁：選一個範本</h3><p>會先放好常見的活動項目，之後都可以改。</p>
 <div class="tplg"><button type="button" data-tpl="sports">運動會<small>開幕、大會舞、大隊接力…</small></button><button type="button" data-tpl="anniv">校慶<small>典禮、表演、園遊會…</small></button><button type="button" data-tpl="grad">畢業典禮<small>入場、頒獎、致詞…</small></button><button type="button" data-tpl="blank">空白<small>只有一個活動，自己加</small></button></div>
 <div class="bb"><button type="button" id="tplNo">取消</button></div></div></div>
@@ -341,6 +359,7 @@ function showPub() {
   const box = $('#pubInfo');
   if (!cur) { box.hidden = true; return; }
   box.hidden = false;
+  $('#edName').textContent = label(cur);
   $('#tMod').textContent = fmtT(cur.updatedAt) || '—';
   const pb = pubs[cur.id];
   $('#tPub').textContent = pb && pb.at ? fmtT(pb.at) + '（' + (pb.how || '發布') + '）' : '尚未發布';
@@ -393,6 +412,7 @@ async function loadAll() {
   cur = events.find(e => e.id === want) || events[0] || null;
   showAll();
   loadPubs();
+  if (events.length) openStart(); else if (window.vgTip) vgTip.empty();
 }
 
 /* ---------- 畫面 ---------- */
@@ -667,13 +687,31 @@ function pickTpl() { $('#tplDlg').hidden = false; $('#tplDlg [data-tpl]').focus(
 $('#newBtn').addEventListener('click', pickTpl);
 $('#tplNo').addEventListener('click', () => { $('#tplDlg').hidden = true; });
 $('#tplDlg').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; $('#tplDlg').hidden = true; useEv(blank(b.dataset.tpl)); });
-$('#copyBtn').addEventListener('click', () => {
+function openStart() {
+  const last = cur || events[0];
+  $('#stCopy').textContent = '複製「' + label(events[0]) + '」改成新的一年';
+  $('#stLast').textContent = '直接繼續上次：' + label(last);
+  $('#stList').innerHTML = events.map(e => '<button type="button" data-id="' + E(e.id) + '"><span>' + E(label(e)) + '</span><small>最後修改 ' + E(fmtT(e.updatedAt)) + '</small></button>').join('');
+  $('#startDlg').hidden = false; $('#stNew').focus();
+  if (window.vgTip) vgTip.start();
+}
+function closeStart() { $('#startDlg').hidden = true; }
+$('#stNew').addEventListener('click', () => { closeStart(); pickTpl(); });
+$('#stCopy').addEventListener('click', () => { closeStart(); cur = events[0]; copyCur(); });
+$('#stLast').addEventListener('click', closeStart);
+$('#stList').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  closeStart(); selSlide = -1; cur = events.find(x => x.id === b.dataset.id) || cur;
+  try { localStorage.setItem('vgen-cur', cur.id); } catch (er) {} showAll(); loadPubs();
+});
+function copyCur() {
   const c = JSON.parse(JSON.stringify(cur));
   c.id = newId(); c.date = ''; c.slides = [];
   if (/^\d+$/.test(c.year)) c.year = String(+c.year + 1);
   c.activities.forEach(a => { a.photo = ''; a.video = ''; });
   useEv(c); setStatus('已複製，請改日期、連結和輪播相片');
-});
+}
+$('#copyBtn').addEventListener('click', copyCur);
 $('#delBtn').addEventListener('click', () => ask('刪除「' + label(cur) + '」？', '這份設定會從雲端刪除，無法復原。已經放上網的首頁不受影響。', async () => {
   const id = cur.id;
   try { if (db) await db.doc('events/' + id).delete(); } catch (e) { setStatus('刪除失敗'); return; }

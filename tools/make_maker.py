@@ -108,11 +108,15 @@ handlers = r'''
   };
   if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-/* ---------- 每天第一次打開：顯示建議製作流程 ---------- */
+/* ---------- 建議製作流程：每天第一次打開時提示（有舊作品時放進開始畫面） ---------- */
 { const d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   let seen = ''; try { seen = localStorage.getItem('vgen-tip-day') || ''; } catch (e) {}
-  if (seen !== today) { $('#tipDlg').hidden = false; setTimeout(() => $('#tipClose').focus(), 50); }
-  $('#tipClose').addEventListener('click', () => { $('#tipDlg').hidden = true; try { localStorage.setItem('vgen-tip-day', today); } catch (e) {} });
+  const mark = () => { try { localStorage.setItem('vgen-tip-day', today); } catch (e) {} };
+  window.vgTip = {
+    empty() { if (seen !== today) { $('#tipDlg').hidden = false; setTimeout(() => $('#tipClose').focus(), 50); } },
+    start() { $('#stTip').open = seen !== today; mark(); }
+  };
+  $('#tipClose').addEventListener('click', () => { $('#tipDlg').hidden = true; mark(); });
 }
 $('#guideBtn').addEventListener('click', () => { $('#guideDlg').hidden = false; $('#guideClose').focus(); });
 $('#guideClose').addEventListener('click', () => { $('#guideDlg').hidden = true; });
@@ -142,5 +146,10 @@ rep('/* ---------- 啟動 ---------- */', handlers + '\n/* ---------- 啟動 ---
 rep("['#evSel', '#copyBtn', '#delBtn'].forEach(s => $(s).disabled = !cur);",
     "['#evSel', '#copyBtn', '#delBtn', '#expBtn'].forEach(s => $(s).disabled = !cur);")
 rep('.dlg h3{margin:0 0 8px;font-size:18px}', '.dlg>div.guide{max-width:640px;max-height:88vh;overflow:auto}.guide h4{margin:18px 0 6px;font-size:16px}.guide ol{margin:0;padding-left:22px;line-height:1.75;font-size:14px}.guide p{font-size:14px}.guide .warn{color:#b45309;margin-top:14px}\n.dlg h3{margin:0 0 8px;font-size:18px}')
+rep('<!--START_EXTRA-->', '<details class="stTip" id="stTip" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px"><summary style="cursor:pointer;font-weight:600">建議製作流程</summary><ol style="margin:8px 0 0;padding-left:22px;line-height:1.75;font-size:14px">'
+  '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
+  '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
+  '<li>完成製作後下載，就能分享或放到免費網站。</li>'
+  '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li></ol></details>')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)
