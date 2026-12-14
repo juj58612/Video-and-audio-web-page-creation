@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>影音網頁產生器（獨立版）</title>
+<title>興南國小影音網頁產生器（獨立版）</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e5fd0"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="影音網頁產生器是一個後台工具，用表單設定活動網頁的名稱、日期、工作人員和各活動的相片與影片連結，再產生每年風格不同的影音首頁。可上傳並拖拉排序封面輪播相片、從多款風格與輪播效果中挑選、即時預覽，並下載網頁檔。類似網站產生器或活動相簿首頁製作工具。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -51,7 +52,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 #pubInfo .ok{color:#15803d;font-weight:600}
 </style>
 <header class="top"><div class="in">
-  <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>
+  <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>興南國小影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>
   <div class="pick"><label for="evSel" style="flex-direction:row;align-items:center">製作中的網頁</label><select id="evSel"></select></div>
   <button id="newBtn" type="button">＋ 新增</button>
   <button id="hdrMore" class="morebtn" type="button" aria-expanded="false" aria-controls="hdrMoreWrap">更多功能 ▾</button>
@@ -61,7 +62,7 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
   <button id="expBtn" type="button" title="把目前這份設定（含輪播相片）存成一個檔案，可以備份、換電腦或傳給別人">匯出設定檔</button>
   <button id="impBtn" type="button" title="打開別人給你或之前匯出的設定檔">匯入設定檔</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <button id="instBtn" type="button" hidden>安裝成桌面程式</button>
+  <button id="instBtn" type="button">安裝成桌面程式</button>
   </div>
   <span id="status" aria-live="polite"></span>
   <div id="pubInfo" hidden><span>最後修改：<b id="tMod">—</b></span><span>最後發布：<b id="tPub">尚未發布</b></span><span id="pubState"></span></div>
@@ -139,7 +140,7 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
   <h2>3. 製作單位與工作人員</h2><p class="hint">都會以小字淺灰色顯示在網頁最下方：製作單位一行在上，工作人員一行在下。取消勾選的項目不會出現，可拖拉 ⠿ 調整順序。</p>
   <div class="sub2" style="margin-top:0">製作單位</div>
   <div id="units"></div>
-  <button class="add" id="addUnit" type="button">＋ 新增工作人員</button>
+  <button class="add" id="addUnit" type="button">＋ 新增製作單位</button>
   <datalist id="roleList"><option value="製作"><option value="策劃"><option value="主辦"><option value="承辦"><option value="協辦"><option value="指導"></datalist>
   <hr class="sep">
   <label class="master"><input type="checkbox" id="showStaff">在網頁上顯示工作人員</label>
@@ -724,7 +725,8 @@ $('#delBtn').addEventListener('click', () => ask('刪除「' + label(cur) + '」
 $('#evSel').addEventListener('change', e => { selSlide = -1; cur = events.find(x => x.id === e.target.value) || cur; try { localStorage.setItem('vgen-cur', cur.id); } catch (er) {} showAll(); });
 
 let dlgYes = null;
-function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlg').hidden = false; $('#dlgNo').focus(); }
+function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlgNo').hidden = false; $('#dlgYes').textContent = '確定'; $('#dlgYes').className = 'danger'; $('#dlg').hidden = false; $('#dlgNo').focus(); }
+function info(t, p) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = null; $('#dlgNo').hidden = true; $('#dlgYes').textContent = '知道了'; $('#dlgYes').className = 'pri'; $('#dlg').hidden = false; $('#dlgYes').focus(); }
 $('#dlgNo').addEventListener('click', () => { $('#dlg').hidden = true; });
 $('#dlgYes').addEventListener('click', () => { $('#dlg').hidden = true; if (dlgYes) dlgYes(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
@@ -801,7 +803,21 @@ $('#hdrMore').addEventListener('click', () => {
 { const setH = () => document.documentElement.style.setProperty('--hdrH', $('.top').offsetHeight + 'px');
   setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe($('.top')); window.addEventListener('resize', setH); }
 
+$('#instBtn').onclick = () => info('安裝成桌面程式', '請在電腦上的「Claude 桌面程式」（Mac 或 Windows）裡打開這個產生器，再按一次這個按鈕，就能安裝成有自己視窗和圖示的桌面程式。用一般瀏覽器打開 claude.ai 時無法安裝。');
 
+
+/* ---------- 安裝成桌面程式（瀏覽器安裝） ---------- */
+{ let bip = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+  window.addEventListener('appinstalled', () => { $('#instBtn').textContent = '已安裝成桌面程式'; });
+  $('#instBtn').onclick = async () => {
+    if (bip) { bip.prompt(); try { await bip.userChoice; } catch (e) {} bip = null; return; }
+    if (!location.protocol.startsWith('http')) { info('安裝成桌面程式', '這是從資料夾點兩下打開的版本，無法安裝。請改用網址版 https://juj58612.github.io/Video-and-audio-web-page-creation/maker/ 打開，再按這個按鈕。'); return; }
+    if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) { info('安裝成桌面程式', '你現在已經是在桌面程式裡使用了。'); return; }
+    info('安裝成桌面程式', 'Chrome 或 Edge：按網址列右側的「安裝」小圖示，或從右上角「⋮／…」選單找「安裝」或「將網頁安裝為應用程式」。Mac 的 Safari：選單列「檔案 → 加入 Dock」。手機或平板：用分享選單的「加入主畫面」。');
+  };
+  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 /* ---------- 每天第一次打開：顯示建議製作流程 ---------- */
 { const d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   let seen = ''; try { seen = localStorage.getItem('vgen-tip-day') || ''; } catch (e) {}
@@ -843,8 +859,8 @@ setStatus('讀取中…');
     try {
       const ins = d && d.install; if (!ins) return;
       const st = await ins.state(), b = $('#instBtn');
-      if (st === 'available') { b.hidden = false; b.onclick = () => ins.request().catch(() => {}); }
-      else if (st === 'installed' && ins.open) { b.hidden = false; b.textContent = '用桌面程式開啟'; b.onclick = () => ins.open(); }
+      if (st === 'available') { b.onclick = () => ins.request().catch(() => {}); }
+      else if (st === 'installed' && ins.open) { b.textContent = '用桌面程式開啟'; b.onclick = () => ins.open(); }
     } catch (e) {}
   });
   db = await claude.use('db');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>影音網頁產生器</title>
+<title>興南國小影音網頁產生器</title>
 <meta name="claude:search" content="影音網頁產生器是一個後台工具，用表單設定活動網頁的名稱、日期、工作人員和各活動的相片與影片連結，再產生每年風格不同的影音首頁。可上傳並拖拉排序封面輪播相片、從多款風格與輪播效果中挑選、即時預覽，並下載網頁檔。類似網站產生器或活動相簿首頁製作工具。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -51,14 +51,14 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 #pubInfo .ok{color:#15803d;font-weight:600}
 </style>
 <header class="top"><div class="in">
-  <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>影音網頁產生器</div>
+  <div class="logo"><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></b>興南國小影音網頁產生器</div>
   <div class="pick"><label for="evSel" style="flex-direction:row;align-items:center">製作中的網頁</label><select id="evSel"></select></div>
   <button id="newBtn" type="button">＋ 新增</button>
   <button id="hdrMore" class="morebtn" type="button" aria-expanded="false" aria-controls="hdrMoreWrap">更多功能 ▾</button>
   <div class="moreWrap" id="hdrMoreWrap">
   <button id="copyBtn" type="button" title="複製目前設定成新的一份，清空日期、連結與輪播相片">複製成新的一年</button>
   <button id="delBtn" type="button">刪除</button>
-  <button id="instBtn" type="button" hidden>安裝成桌面程式</button>
+  <button id="instBtn" type="button">安裝成桌面程式</button>
   </div>
   <span id="status" aria-live="polite"></span>
   <div id="pubInfo" hidden><span>最後修改：<b id="tMod">—</b></span><span>最後發布：<b id="tPub">尚未發布</b></span><span id="pubState"></span></div>
@@ -136,7 +136,7 @@ button.lnk{border:none;background:none;color:var(--ac);padding:0 4px;font-size:1
   <h2>3. 製作單位與工作人員</h2><p class="hint">都會以小字淺灰色顯示在網頁最下方：製作單位一行在上，工作人員一行在下。取消勾選的項目不會出現，可拖拉 ⠿ 調整順序。</p>
   <div class="sub2" style="margin-top:0">製作單位</div>
   <div id="units"></div>
-  <button class="add" id="addUnit" type="button">＋ 新增工作人員</button>
+  <button class="add" id="addUnit" type="button">＋ 新增製作單位</button>
   <datalist id="roleList"><option value="製作"><option value="策劃"><option value="主辦"><option value="承辦"><option value="協辦"><option value="指導"></datalist>
   <hr class="sep">
   <label class="master"><input type="checkbox" id="showStaff">在網頁上顯示工作人員</label>
@@ -682,7 +682,8 @@ $('#delBtn').addEventListener('click', () => ask('刪除「' + label(cur) + '」
 $('#evSel').addEventListener('change', e => { selSlide = -1; cur = events.find(x => x.id === e.target.value) || cur; try { localStorage.setItem('vgen-cur', cur.id); } catch (er) {} showAll(); });
 
 let dlgYes = null;
-function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlg').hidden = false; $('#dlgNo').focus(); }
+function ask(t, p, yes) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = yes; $('#dlgNo').hidden = false; $('#dlgYes').textContent = '確定'; $('#dlgYes').className = 'danger'; $('#dlg').hidden = false; $('#dlgNo').focus(); }
+function info(t, p) { $('#dlgT').textContent = t; $('#dlgP').textContent = p; dlgYes = null; $('#dlgNo').hidden = true; $('#dlgYes').textContent = '知道了'; $('#dlgYes').className = 'pri'; $('#dlg').hidden = false; $('#dlgYes').focus(); }
 $('#dlgNo').addEventListener('click', () => { $('#dlg').hidden = true; });
 $('#dlgYes').addEventListener('click', () => { $('#dlg').hidden = true; if (dlgYes) dlgYes(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dlg').forEach(d => { d.hidden = true; }); });
@@ -759,6 +760,8 @@ $('#hdrMore').addEventListener('click', () => {
 { const setH = () => document.documentElement.style.setProperty('--hdrH', $('.top').offsetHeight + 'px');
   setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe($('.top')); window.addEventListener('resize', setH); }
 
+$('#instBtn').onclick = () => info('安裝成桌面程式', '請在電腦上的「Claude 桌面程式」（Mac 或 Windows）裡打開這個產生器，再按一次這個按鈕，就能安裝成有自己視窗和圖示的桌面程式。用一般瀏覽器打開 claude.ai 時無法安裝。');
+
 /* ---------- 啟動 ---------- */
 setStatus('連線雲端中…');
 (async () => {
@@ -770,8 +773,8 @@ setStatus('連線雲端中…');
     try {
       const ins = d && d.install; if (!ins) return;
       const st = await ins.state(), b = $('#instBtn');
-      if (st === 'available') { b.hidden = false; b.onclick = () => ins.request().catch(() => {}); }
-      else if (st === 'installed' && ins.open) { b.hidden = false; b.textContent = '用桌面程式開啟'; b.onclick = () => ins.open(); }
+      if (st === 'available') { b.onclick = () => ins.request().catch(() => {}); }
+      else if (st === 'installed' && ins.open) { b.textContent = '用桌面程式開啟'; b.onclick = () => ins.open(); }
     } catch (e) {}
   });
   db = await claude.use('db');

@@ -54,8 +54,8 @@ def rep(old, new, count=1):
         raise SystemExit('找不到要替換的文字：' + old[:60])
     s = s.replace(old, new, count)
 
-rep('<title>影音網頁產生器</title>', '<title>影音網頁產生器（獨立版）</title>')
-rep('</svg></b>影音網頁產生器</div>', '</svg></b>影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>')
+rep('<title>興南國小影音網頁產生器</title>', '<title>興南國小影音網頁產生器（獨立版）</title>\n<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e5fd0"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">')
+rep('</svg></b>興南國小影音網頁產生器</div>', '</svg></b>興南國小影音網頁產生器<small style="font-size:13px;font-weight:500;color:var(--mute);margin-left:6px">獨立版</small></div>')
 rep('  <button id="delBtn" type="button">刪除</button>',
     '  <button id="delBtn" type="button">刪除</button>\n'
     '  <button id="expBtn" type="button" title="把目前這份設定（含輪播相片）存成一個檔案，可以備份、換電腦或傳給別人">匯出設定檔</button>\n'
@@ -96,6 +96,18 @@ for a, b in [
     s = s.replace(a, b)
 
 handlers = r'''
+/* ---------- 安裝成桌面程式（瀏覽器安裝） ---------- */
+{ let bip = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+  window.addEventListener('appinstalled', () => { $('#instBtn').textContent = '已安裝成桌面程式'; });
+  $('#instBtn').onclick = async () => {
+    if (bip) { bip.prompt(); try { await bip.userChoice; } catch (e) {} bip = null; return; }
+    if (!location.protocol.startsWith('http')) { info('安裝成桌面程式', '這是從資料夾點兩下打開的版本，無法安裝。請改用網址版 https://juj58612.github.io/Video-and-audio-web-page-creation/maker/ 打開，再按這個按鈕。'); return; }
+    if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) { info('安裝成桌面程式', '你現在已經是在桌面程式裡使用了。'); return; }
+    info('安裝成桌面程式', 'Chrome 或 Edge：按網址列右側的「安裝」小圖示，或從右上角「⋮／…」選單找「安裝」或「將網頁安裝為應用程式」。Mac 的 Safari：選單列「檔案 → 加入 Dock」。手機或平板：用分享選單的「加入主畫面」。');
+  };
+  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 /* ---------- 每天第一次打開：顯示建議製作流程 ---------- */
 { const d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   let seen = ''; try { seen = localStorage.getItem('vgen-tip-day') || ''; } catch (e) {}
