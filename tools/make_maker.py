@@ -10,7 +10,7 @@ TIP = """<div class="dlg" id="tipDlg" hidden><div role="dialog" aria-modal="true
 <ol>
 <li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>
 <li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>
-<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>
+<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「製作完成後，下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>
 <li>想要有固定網址讓大家點，可以把這個檔案放到免費網站（按「申請免費網站」看教學）。</li>
 <li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可），更厲害的人就會用此系統做好多個首頁，就可以變成複雜的網站了~。例如：先把「一年級」的首頁放上免費網站，再把它的網址貼到總首頁「一年級」按鈕的連結裡，就能一層一層串起來。科任老師走到哪都可以上網打開自己的教學網站上課。</li>
 </ol>
@@ -21,7 +21,7 @@ TIP = """<div class="dlg" id="tipDlg" hidden><div role="dialog" aria-modal="true
 
 GUIDE = """<div class="dlg" id="guideDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="gT" class="guide">
 <h3 id="gT">申請免費網站，放上你的影音網頁</h3>
-<p>先在右邊按「下載單一檔案（推薦）」，或按「完成製作後下載網頁檔（zip）」並解壓縮。各活動的相片和影片放在 Google，不用上傳。</p>
+<p>先在右邊按「製作完成後，下載單一檔案（推薦）」，或按「完成製作後下載網頁檔（zip）」並解壓縮。各活動的相片和影片放在 Google，不用上傳。</p>
 <h4>方法一　Netlify Drop（最簡單，拖進去就好）</h4>
 <ol>
 <li>打開 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>。</li>
@@ -77,7 +77,7 @@ rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網�
     '<div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px">'
     '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
     '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
-    '<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>'
+    '<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「製作完成後，下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>'
     '<li>想要有固定網址讓大家點，可以把這個檔案放到免費網站（按「申請免費網站」看教學）。</li>'
     '<li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可），更厲害的人就會用此系統做好多個首頁，就可以變成複雜的網站了~。例如：先把「一年級」的首頁放上免費網站，再把它的網址貼到總首頁「一年級」按鈕的連結裡，就能一層一層串起來。科任老師走到哪都可以上網打開自己的教學網站上課。</li>'
     '</ol></div>')
@@ -151,7 +151,7 @@ rep('.dlg h3{margin:0 0 8px;font-size:18px}', '.dlg>div.guide{max-width:640px;ma
 rep('<!--START_EXTRA-->', '<details class="stTip" id="stTip" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px"><summary style="cursor:pointer;font-weight:600">建議製作流程</summary><ol style="margin:8px 0 0;padding-left:22px;line-height:1.75;font-size:14px">'
   '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
   '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
-  '<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>'
+  '<li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「製作完成後，下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li>'
   '<li>想要有固定網址讓大家點，可以把這個檔案放到免費網站（按「申請免費網站」看教學）。</li><li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可），更厲害的人就會用此系統做好多個首頁，就可以變成複雜的網站了~。例如：先把「一年級」的首頁放上免費網站，再把它的網址貼到總首頁「一年級」按鈕的連結裡，就能一層一層串起來。科任老師走到哪都可以上網打開自己的教學網站上課。</li></ol></details>')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)
