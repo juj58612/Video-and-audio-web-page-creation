@@ -10,7 +10,7 @@ TIP = """<div class="dlg" id="tipDlg" hidden><div role="dialog" aria-modal="true
 <ol>
 <li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>
 <li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>
-<li>完成製作後下載，就能分享或放到免費網站。</li>
+<li>完成製作後下載，就能以一個小小的網頁檔案分享給任何人，或放到免費網站。</li>
 <li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>
 <li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li>
 </ol>
@@ -77,7 +77,7 @@ rep('<p class="gh">放到 GitHub：在對話中跟 Claude 說「把〈這份網�
     '<div class="gh"><b>建議製作流程：</b><ol style="margin:4px 0 0;padding-left:20px">'
     '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
     '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
-    '<li>完成製作後下載，就能分享或放到免費網站。</li>'
+    '<li>完成製作後下載，就能以一個小小的網頁檔案分享給任何人，或放到免費網站。</li>'
     '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li>'
     '<li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li>'
     '</ol></div>')
@@ -151,7 +151,7 @@ rep('.dlg h3{margin:0 0 8px;font-size:18px}', '.dlg>div.guide{max-width:640px;ma
 rep('<!--START_EXTRA-->', '<details class="stTip" id="stTip" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px"><summary style="cursor:pointer;font-weight:600">建議製作流程</summary><ol style="margin:8px 0 0;padding-left:22px;line-height:1.75;font-size:14px">'
   '<li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li>'
   '<li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li>'
-  '<li>完成製作後下載，就能分享或放到免費網站。</li>'
+  '<li>完成製作後下載，就能以一個小小的網頁檔案分享給任何人，或放到免費網站。</li>'
   '<li>如果沒有網站可以上傳，按「下載單一檔案（推薦）」，把得到的 index.html 傳給別人，對方點兩下就能看（或把整個 zip 傳給對方）。</li><li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可）。</li></ol></details>')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)
