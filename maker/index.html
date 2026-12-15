@@ -57,6 +57,8 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .stList button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:500}
 .stList small{color:var(--mute);font-weight:400;white-space:nowrap}
 .stH{font-size:13px;color:var(--mute);margin:16px 0 0}
+.stList{max-height:min(300px,40vh);overflow-y:auto}
+.linkbtn{background:none;border:0;color:var(--a,#1e5fd0);padding:6px 0;min-height:0;font-size:14px;cursor:pointer;text-decoration:underline}
 #pubInfo .warn{color:#b45309;font-weight:600}
 #pubInfo .ok{color:#15803d;font-weight:600}
 </style>
@@ -289,7 +291,9 @@ button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weig
 <button type="button" class="stNew" id="stNew">＋ 建立新的影音網頁</button>
 <div class="stRow"><button type="button" id="stCopy"></button><button type="button" id="stLast"></button></div>
 <div class="stH">或繼續製作舊的：</div>
+<input type="search" id="stSearch" placeholder="搜尋名稱或學年度…" hidden style="margin-top:6px">
 <div class="stList" id="stList"></div>
+<button type="button" id="stAll" class="linkbtn" hidden></button>
 <details class="stTip" id="stTip" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px"><summary style="cursor:pointer;font-weight:600">建議製作流程</summary><ol style="margin:8px 0 0;padding-left:22px;line-height:1.75;font-size:14px"><li>相片與影片先在 Google 相簿做好相簿，並做好共享設定（知道連結的任何人都可以查看）。</li><li>在這個系統中設定，並在各活動按鈕分別貼上分享連結。</li><li><b>最後只要一個小小的網頁檔案就能分享：</b>完成製作後按「製作完成後，下載單一檔案（推薦）」，得到一個 index.html（輪播相片都包在裡面，通常不超過 7 MB），用 LINE、Email 傳給任何人，對方點兩下就能看到你的整個影音網頁。</li><li>想要有固定網址讓大家點，可以把這個檔案放到免費網站（按「申請免費網站」看教學）。</li><li>此系統可以當成個人的教學網站用（同樣只是將你在雲端硬碟或相片簿中的檔案做好連結即可），更厲害的人就會用此系統做好多個首頁，就可以變成複雜的網站了~。例如：先把「一年級」的首頁放上免費網站，再把它的網址貼到總首頁「一年級」按鈕的連結裡，就能一層一層串起來。科任老師走到哪都可以上網打開自己的教學網站上課。</li></ol></details>
 </div></div>
 <div class="dlg" id="tplDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="tplT"><h3 id="tplT">建立影音網頁：選一個範本</h3><p>會先放好常見的活動項目，之後都可以改。</p>
@@ -508,7 +512,15 @@ function showAll() {
   $('#emptyView').hidden = !!cur;
   $('#mainView').hidden = !cur;
   ['#evSel', '#copyBtn', '#delBtn', '#expBtn'].forEach(s => $(s).disabled = !cur);
-  $('#evSel').innerHTML = events.map(e => '<option value="' + E(e.id) + '">' + E(label(e)) + '</option>').join('');
+  { // 依學年度分組，新的學年在上面
+    const groups = {}, order = [];
+    events.forEach(e => { const y = /^\d+$/.test(e.year || '') ? e.year : '其他'; if (!groups[y]) { groups[y] = []; order.push(y); } groups[y].push(e); });
+    order.sort((a, b) => (b === '其他' ? -1 : a === '其他' ? 1 : +b - +a));
+    const opt = e => '<option value="' + E(e.id) + '">' + E(label(e)) + '</option>';
+    $('#evSel').innerHTML = events.length > 6 && order.length > 1
+      ? order.map(y => '<optgroup label="' + E(y === '其他' ? '其他' : y + ' 學年度') + '">' + groups[y].map(opt).join('') + '</optgroup>').join('')
+      : events.map(opt).join('');
+  }
   if (!cur) return;
   $('#evSel').value = cur.id;
   document.querySelectorAll('[data-k]').forEach(i => { i.value = cur[i.dataset.k] || ''; });
@@ -735,10 +747,26 @@ function openStart() {
   const last = cur || events[0];
   $('#stCopy').textContent = '複製「' + label(events[0]) + '」改成新的一年';
   $('#stLast').textContent = '直接繼續上次：' + label(last);
-  $('#stList').innerHTML = events.map(e => '<button type="button" data-id="' + E(e.id) + '"><span>' + E(label(e)) + '</span><small>最後修改 ' + E(fmtT(e.updatedAt)) + '</small></button>').join('');
+  stShowAll = false; $('#stSearch').value = '';
+  $('#stSearch').hidden = events.length <= 5;
+  drawStList();
   $('#startDlg').hidden = false; $('#stNew').focus();
   if (window.vgTip) vgTip.start();
 }
+const ST_MAX = 5; let stShowAll = false;
+function drawStList() {
+  const q = $('#stSearch').value.trim().toLowerCase();
+  let list = q ? events.filter(e => label(e).toLowerCase().includes(q)) : events;
+  const more = !q && !stShowAll && list.length > ST_MAX;
+  const shown = more ? list.slice(0, ST_MAX) : list;
+  $('#stList').innerHTML = shown.length ? shown.map(e => '<button type="button" data-id="' + E(e.id) + '"><span>' + E(label(e)) + '</span><small>最後修改 ' + E(fmtT(e.updatedAt)) + '</small></button>').join('')
+    : '<p class="small" style="margin:6px 0">找不到符合的網頁。</p>';
+  const b = $('#stAll');
+  b.hidden = !(more || (stShowAll && !q && list.length > ST_MAX));
+  b.textContent = more ? '顯示全部（共 ' + list.length + ' 份）' : '只顯示最近 ' + ST_MAX + ' 份';
+}
+$('#stSearch').addEventListener('input', drawStList);
+$('#stAll').addEventListener('click', () => { stShowAll = !stShowAll; drawStList(); });
 function closeStart() { $('#startDlg').hidden = true; }
 $('#stNew').addEventListener('click', () => { closeStart(); pickTpl(); });
 $('#stCopy').addEventListener('click', () => { closeStart(); cur = events[0]; copyCur(); });
